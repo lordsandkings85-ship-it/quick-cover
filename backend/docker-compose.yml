@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quickcover-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: quickcover
+      POSTGRES_PASSWORD: change_me_in_env
+      POSTGRES_DB: quickcover_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - quickcover_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickcover -d quickcover_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  quickcover_pgdata:

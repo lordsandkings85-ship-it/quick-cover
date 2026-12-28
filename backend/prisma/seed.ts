@@ -1,0 +1,102 @@
+import { PrismaClient, InsuranceCategory } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Refusing to run development seed in production environment.');
+  }
+
+  const roles = [
+    { code: 'ADMIN', name: 'Platform Administrator' },
+    { code: 'INSURANCE_MANAGER', name: 'Insurance Manager' },
+    { code: 'SALES_EXECUTIVE', name: 'Sales Executive' },
+    { code: 'UNDERWRITER', name: 'Underwriter' },
+    { code: 'CLAIMS_MANAGER', name: 'Claims Manager' },
+    { code: 'CLAIMS_EXECUTIVE', name: 'Claims Executive' },
+    { code: 'CUSTOMER_SUPPORT', name: 'Customer Support' },
+    { code: 'FINANCE_EXECUTIVE', name: 'Finance Executive' },
+    { code: 'OPERATIONS_MANAGER', name: 'Operations Manager' },
+    { code: 'AGENT', name: 'POSP Agent' },
+    { code: 'CUSTOMER', name: 'Customer' },
+  ];
+
+  for (const r of roles) {
+    await prisma.role.upsert({
+      where: { code: r.code },
+      update: {},
+      create: r,
+    });
+  }
+
+  const permissions = [
+    { code: 'quotes:create', module: 'quotes' },
+    { code: 'policies:issue', module: 'policies' },
+    { code: 'policies:read', module: 'policies' },
+    { code: 'claims:read', module: 'claims' },
+    { code: 'claims:verify', module: 'claims' },
+    { code: 'claims:approve', module: 'claims' },
+    { code: 'payments:refund', module: 'payments' },
+    { code: 'agents:verify', module: 'agents' },
+    { code: 'commissions:approve', module: 'commissions' },
+    { code: 'reports:export', module: 'reports' },
+    { code: 'settings:write', module: 'settings' },
+  ];
+
+  for (const p of permissions) {
+    await prisma.permission.upsert({
+      where: { code: p.code },
+      update: {},
+      create: p,
+    });
+  }
+
+  const insurer = await prisma.insuranceCompany.upsert({
+    where: { code: 'QUICKCOVER_SANDBOX' },
+    update: {},
+    create: {
+      code: 'QUICKCOVER_SANDBOX',
+      name: 'QuickCover Partner Insurer (Sandbox Adapter)',
+      apiAdapterKey: 'sandbox',
+      isActive: true,
+    },
+  });
+
+  const products: { code: string; name: string; category: InsuranceCategory; gstRatePct: number; taxTreatment: string }[] = [
+    { code: 'CAR_COMP', name: 'Comprehensive Car Insurance', category: 'MOTOR', gstRatePct: 18, taxTreatment: 'STANDARD_GST_VERIFY_REGULATIONS' },
+    { code: 'BIKE_COMP', name: 'Two-Wheeler Insurance', category: 'MOTOR', gstRatePct: 18, taxTreatment: 'STANDARD_GST_VERIFY_REGULATIONS' },
+    { code: 'HEALTH_INF', name: 'Health Infinity Wallet', category: 'HEALTH', gstRatePct: 0, taxTreatment: 'PRODUCT_SPECIFIC_VERIFY_GST_COUNCIL' },
+    { code: 'TRAVEL_INT', name: 'International Travel Insurance', category: 'TRAVEL', gstRatePct: 0, taxTreatment: 'PRODUCT_SPECIFIC_VERIFY_GST_COUNCIL' },
+    { code: 'HOME_STD', name: 'Home Structure & Contents', category: 'HOME', gstRatePct: 18, taxTreatment: 'STANDARD_GST_VERIFY_REGULATIONS' },
+    { code: 'TERM_PLUS', name: 'Glow Plus Term Life', category: 'LIFE', gstRatePct: 0, taxTreatment: 'PRODUCT_SPECIFIC_VERIFY_GST_COUNCIL' },
+  ];
+
+  for (const prod of products) {
+    await prisma.insuranceProduct.upsert({
+      where: { code: prod.code },
+      update: {},
+      create: { ...prod, insurerId: insurer.id },
+    });
+  }
+
+  await prisma.systemSetting.upsert({
+    where: { key: 'quote_expiry_hours' },
+    update: {},
+    create: {
+      key: 'quote_expiry_hours',
+      value: { hours: 48 },
+      description: 'Default validity window for generated quotations.',
+    },
+  });
+
+  console.log('Development seed completed (no fake production metrics seeded).');
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

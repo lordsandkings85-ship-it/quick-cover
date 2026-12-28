@@ -1,0 +1,13 @@
+# QuickCover Insurance — public site
+#
+# Routes are hash-based (#/insurance, #/claims, ...). URL fragments are never sent
+# to servers, so Disallow rules containing "/#/" are ineffective and intentionally
+# omitted. Private portals (#/portal, #/admin, #/employee, #/agent) and the 404
+# route are excluded from the sitemap and receive a "noindex, nofollow" robots
+# meta tag from the application (src/lib/seo.ts).
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://quickcover.example/sitemap.xml

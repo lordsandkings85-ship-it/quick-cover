@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Build outputs
+dist/
+backend/dist/
+*.tsbuildinfo
+
+# Environment & secrets (NEVER commit real env files)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Uploads & temp storage
+uploads/
+backend/uploads/
+
+# Test & coverage artifacts
+test-results/
+playwright-report/
+coverage/
+backend/coverage/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Canonical public routes for the QuickCover Insurance single-page site.
+  Set VITE_SITE_ORIGIN and replace https://quickcover.example before launch.
+  Private portals (#/portal, #/admin, #/employee, #/agent) and the 404 page are
+  intentionally excluded and marked noindex by src/lib/seo.ts.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://quickcover.example/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://quickcover.example/#/insurance</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/motor</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/car</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/bike</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/health</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/life</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/travel</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/home</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/insurance/business</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/claims</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/claims/track</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://quickcover.example/#/calculators</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/resources</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://quickcover.example/#/resources/glossary</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://quickcover.example/#/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://quickcover.example/#/contact</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://quickcover.example/#/faq</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://quickcover.example/#/grievance</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://quickcover.example/#/utilities</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://quickcover.example/#/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://quickcover.example/#/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+</urlset>

@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   QuickCover Design System — Phase 1 tokens
+   Single source of truth for colour, typography, radius and elevation.
+   ========================================================================== */
+@theme {
+  /* Core brand palette (Phase 1 brief) */
+  --color-primary: #ffbb00;
+  --color-primary-hover: #e5a800;
+  --color-primary-soft: #fff9e6;
+  --color-primary-tint: #ffefc2;
+  --color-navy: #0f172a;
+  --color-navy-secondary: #1e293b;
+  --color-heading: #0f172a;
+  --color-body: #334155;
+  --color-muted: #64748b;
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #0284c7;
+  /* Darker text-safe variants for small text / badges on light surfaces (>= 4.5:1) */
+  --color-success-text: #047857;
+  --color-warning-text: #b45309;
+  --color-danger-text: #b91c1c;
+  --color-info-text: #0369a1;
+
+  /* Legacy aliases kept so earlier pages keep compiling unchanged */
+  --color-brand: #ffbb00;
+  --color-brand-hover: #e5a800;
+  --color-brand-deep: #9a6700;
+  --color-brand-soft: #fff9e6;
+  --color-brand-tint: #ffefc2;
+  --color-ink: #0f172a;
+  --color-ink-secondary: #334155;
+  --color-surface-card: #ffffff;
+  --color-surface-page: #f8fafc;
+  --color-border-subtle: #e2e8f0;
+  --color-accent-green: #059669;
+  --color-accent-warning: #d97706;
+  --color-accent-danger: #dc2626;
+  --color-accent-sky: #0284c7;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+
+  /* Radius scale */
+  --radius-card: 1.5rem;      /* 24px */
+  --radius-card-lg: 2rem;     /* 32px */
+  --radius-button: 0.75rem;   /* 12px */
+  --radius-input: 0.75rem;    /* 12px */
+  --radius-dialog: 1.5rem;    /* 24px */
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 4px 10px rgba(15, 23, 42, 0.05), 0 18px 36px -14px rgba(15, 23, 42, 0.14);
+  --shadow-dialog: 0 24px 64px -16px rgba(15, 23, 42, 0.35);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: var(--color-heading);
+}
+
+html.a11y-large-text {
+  font-size: 112.5%;
+}
+
+html.a11y-high-contrast {
+  filter: contrast(1.14);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-body);
+}
+
+/* Keeps decorative hero glows / panels from creating horizontal scroll. */
+html,
+body {
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Crisp accessible focus ring */
+:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+/* Bento card base utility (radius 24px, subtle border + restrained shadow) */
+.bento-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.bento-card-interactive:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+/* Subtle dot grid backdrop for hero areas */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-dot-grid-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Gentle floating motion for hero category cards (disabled by reduced-motion) */
+@keyframes qcFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.qc-float {
+  animation: qcFloat 5s ease-in-out infinite;
+}
+
+.qc-float-delayed {
+  animation: qcFloat 6s ease-in-out infinite;
+  animation-delay: -2.5s;
+}
+
+/* Clean custom range input — 24px hit area (WCAG 2.2 AA target size) with a
+   slim visual track drawn via the track pseudo-element. */
+input[type="range"].qc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].qc-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-border);
+}
+
+input[type="range"].qc-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-border);
+}
+
+input[type="range"].qc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  border: 3px solid var(--color-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+input[type="range"].qc-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  border: 3px solid var(--color-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes qcSlide {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(150%); }
+  100% { transform: translateX(320%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .bento-card-interactive:hover {
+    transform: none;
+  }
+}

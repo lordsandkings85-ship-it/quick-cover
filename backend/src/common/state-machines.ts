@@ -1,0 +1,128 @@
+import { BadRequestException } from '@nestjs/common';
+
+export type QuoteLifecycleStatus =
+  | 'DRAFT'
+  | 'PENDING_VALIDATION'
+  | 'VALIDATED'
+  | 'PROCESSING'
+  | 'QUOTES_AVAILABLE'
+  | 'PARTIALLY_AVAILABLE'
+  | 'NO_QUOTES_AVAILABLE'
+  | 'REQUIRES_UNDERWRITING'
+  | 'EXPIRED'
+  | 'FAILED'
+  | 'CANCELLED';
+
+export type ProposalLifecycleStatus =
+  | 'DRAFT'
+  | 'INCOMPLETE'
+  | 'READY_FOR_SUBMISSION'
+  | 'SUBMITTED'
+  | 'UNDER_REVIEW'
+  | 'ADDITIONAL_INFORMATION_REQUIRED'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'PAYMENT_PENDING'
+  | 'PAYMENT_COMPLETED'
+  | 'POLICY_PENDING'
+  | 'CANCELLED';
+
+export type UnderwritingLifecycleStatus =
+  | 'NOT_STARTED'
+  | 'PENDING'
+  | 'IN_REVIEW'
+  | 'ADDITIONAL_INFORMATION_REQUIRED'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'REFERRED';
+
+export type PaymentLifecycleStatus =
+  | 'CREATED'
+  | 'PENDING'
+  | 'AUTHORIZED'
+  | 'CAPTURED'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'REFUNDED'
+  | 'PARTIALLY_REFUNDED';
+
+export type PolicyLifecycleStatus =
+  | 'PENDING_ISSUANCE'
+  | 'ISSUED'
+  | 'ACTIVE'
+  | 'UPCOMING'
+  | 'EXPIRED'
+  | 'CANCELLED'
+  | 'LAPSED';
+
+export const QUOTE_TRANSITIONS: Record<QuoteLifecycleStatus, QuoteLifecycleStatus[]> = {
+  DRAFT: ['PENDING_VALIDATION', 'CANCELLED'],
+  PENDING_VALIDATION: ['VALIDATED', 'FAILED', 'CANCELLED'],
+  VALIDATED: ['PROCESSING', 'CANCELLED'],
+  PROCESSING: ['QUOTES_AVAILABLE', 'PARTIALLY_AVAILABLE', 'NO_QUOTES_AVAILABLE', 'REQUIRES_UNDERWRITING', 'FAILED'],
+  QUOTES_AVAILABLE: ['EXPIRED', 'CANCELLED'],
+  PARTIALLY_AVAILABLE: ['EXPIRED', 'CANCELLED'],
+  NO_QUOTES_AVAILABLE: ['CANCELLED'],
+  REQUIRES_UNDERWRITING: ['QUOTES_AVAILABLE', 'FAILED', 'CANCELLED'],
+  EXPIRED: [],
+  FAILED: ['PROCESSING', 'CANCELLED'],
+  CANCELLED: [],
+};
+
+export const PROPOSAL_TRANSITIONS: Record<ProposalLifecycleStatus, ProposalLifecycleStatus[]> = {
+  DRAFT: ['INCOMPLETE', 'READY_FOR_SUBMISSION', 'CANCELLED'],
+  INCOMPLETE: ['READY_FOR_SUBMISSION', 'CANCELLED'],
+  READY_FOR_SUBMISSION: ['SUBMITTED', 'CANCELLED'],
+  SUBMITTED: ['UNDER_REVIEW', 'CANCELLED'],
+  UNDER_REVIEW: ['ADDITIONAL_INFORMATION_REQUIRED', 'APPROVED', 'REJECTED'],
+  ADDITIONAL_INFORMATION_REQUIRED: ['UNDER_REVIEW', 'REJECTED', 'CANCELLED'],
+  APPROVED: ['PAYMENT_PENDING', 'CANCELLED'],
+  REJECTED: [],
+  PAYMENT_PENDING: ['PAYMENT_COMPLETED', 'CANCELLED'],
+  PAYMENT_COMPLETED: ['POLICY_PENDING'],
+  POLICY_PENDING: [],
+  CANCELLED: [],
+};
+
+export const UNDERWRITING_TRANSITIONS: Record<UnderwritingLifecycleStatus, UnderwritingLifecycleStatus[]> = {
+  NOT_STARTED: ['PENDING'],
+  PENDING: ['IN_REVIEW', 'REFERRED'],
+  IN_REVIEW: ['ADDITIONAL_INFORMATION_REQUIRED', 'APPROVED', 'REJECTED', 'REFERRED'],
+  ADDITIONAL_INFORMATION_REQUIRED: ['IN_REVIEW', 'REJECTED'],
+  REFERRED: ['IN_REVIEW', 'APPROVED', 'REJECTED'],
+  APPROVED: [],
+  REJECTED: [],
+};
+
+export const PAYMENT_TRANSITIONS: Record<PaymentLifecycleStatus, PaymentLifecycleStatus[]> = {
+  CREATED: ['PENDING', 'AUTHORIZED', 'FAILED', 'CANCELLED'],
+  PENDING: ['AUTHORIZED', 'CAPTURED', 'FAILED', 'CANCELLED'],
+  AUTHORIZED: ['CAPTURED', 'FAILED', 'CANCELLED'],
+  CAPTURED: ['REFUNDED', 'PARTIALLY_REFUNDED'],
+  FAILED: [],
+  CANCELLED: [],
+  REFUNDED: [],
+  PARTIALLY_REFUNDED: ['REFUNDED'],
+};
+
+export const POLICY_TRANSITIONS: Record<PolicyLifecycleStatus, PolicyLifecycleStatus[]> = {
+  PENDING_ISSUANCE: ['ISSUED', 'CANCELLED'],
+  ISSUED: ['ACTIVE', 'UPCOMING', 'CANCELLED'],
+  UPCOMING: ['ACTIVE', 'CANCELLED'],
+  ACTIVE: ['EXPIRED', 'CANCELLED', 'LAPSED'],
+  EXPIRED: [],
+  CANCELLED: [],
+  LAPSED: [],
+};
+
+export function assertTransition<T extends string>(
+  entity: string,
+  table: Record<T, T[]>,
+  from: T,
+  to: T,
+): void {
+  const allowed = table[from] ?? [];
+  if (!allowed.includes(to)) {
+    throw new BadRequestException(`Invalid ${entity} state transition: ${from} → ${to}.`);
+  }
+}

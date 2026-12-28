@@ -1,0 +1,141 @@
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:4000/api/v1';
+
+export interface ApiResult<T> {
+  ok: boolean;
+  data?: T;
+  error?: string;
+  offline?: boolean;
+  status?: number;
+  retryAfterSeconds?: number;
+}
+
+function extractErrorMessage(json: unknown, fallback: string): string {
+  if (!json || typeof json !== 'object') return fallback;
+  const obj = json as Record<string, unknown>;
+  const err = obj.error as Record<string, unknown> | string | undefined;
+  const raw =
+    (err && typeof err === 'object' ? err.message : undefined) ??
+    (typeof err === 'string' ? err : undefined) ??
+    obj.message;
+  if (Array.isArray(raw)) return raw.filter((m) => typeof m === 'string').join(' ');
+  if (typeof raw === 'string' && raw.trim().length > 0) return raw;
+  return fallback;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit & { token?: string } = {},
+): Promise<ApiResult<T>> {
+  const { token, headers, ...rest } = options;
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...rest,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(headers ?? {}),
+      },
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+      const errObj = json && typeof json === 'object' ? ((json as Record<string, unknown>).error as Record<string, unknown> | undefined) : undefined;
+      const retryAfterSeconds =
+        typeof errObj?.retryAfterSeconds === 'number' ? errObj.retryAfterSeconds : undefined;
+      return {
+        ok: false,
+        status: res.status,
+        retryAfterSeconds,
+        error: extractErrorMessage(json, `Request failed (HTTP ${res.status}).`),
+      };
+    }
+    return { ok: true, status: res.status, data: json as T };
+  } catch {
+    return {
+      ok: false,
+      offline: true,
+      error: 'Backend API is not reachable. Operating on local browser state.',
+    };
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Public endpoint contracts                                                 */
+/* -------------------------------------------------------------------------- */
+
+export interface ContactPayload {
+  fullName: string;
+  email: string;
+  mobile: string;
+  subject: string;
+  message: string;
+  consent: boolean;
+  /** Honeypot field — must stay empty for real users. */
+  website?: string;
+}
+
+export interface ContactResponse {
+  ticketRef: string;
+  emailStatus: 'SENT' | 'NOT_CONFIGURED' | 'FAILED';
+}
+
+export interface TrackClaimPayload {
+  claimRef: string;
+  mobile: string;
+}
+
+export interface TrackedClaimTimelineEntry {
+  status: string;
+  label: string;
+  note: string;
+  at: string;
+}
+
+export interface TrackedClaim {
+  claimRef: string;
+  claimType: string;
+  status: string;
+  statusLabel: string;
+  registeredAt: string;
+  lastUpdatedAt: string;
+  timeline: TrackedClaimTimelineEntry[];
+  pendingDocuments: string[];
+  supportContact: {
+    email: string;
+    note: string;
+  };
+}
+
+export const quickcoverApi = {
+  baseUrl: API_BASE,
+  healthCheck: () => apiRequest<{ status?: string }>('/health'),
+  requestOtp: (phone: string) =>
+    apiRequest<{ sent: boolean; expiresInSeconds: number }>('/auth/request-otp', {
+      method: 'POST',
+      body: JSON.stringify({ phone }),
+    }),
+  verifyOtp: (phone: string, otp: string) =>
+    apiRequest<{ accessToken: string; refreshToken: string }>('/auth/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ phone, otp }),
+    }),
+  createQuote: (payload: {
+    productCode: string;
+    identifier: string;
+    basePremiumInput: number;
+    ncbPct?: number;
+  }) =>
+    apiRequest('/quotes', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  submitContact: (payload: ContactPayload) =>
+    apiRequest<ContactResponse>('/support/contact', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  trackClaim: (payload: TrackClaimPayload) =>
+    apiRequest<TrackedClaim>('/claims/track', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+};
