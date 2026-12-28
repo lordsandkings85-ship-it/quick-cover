@@ -105,6 +105,22 @@ export interface TrackedClaim {
   };
 }
 
+export interface StaffUserInfo {
+  id: string;
+  phone: string;
+  email: string | null;
+  userType: string;
+  roles: string[];
+  permissions: string[];
+}
+
+export interface StaffLoginResponse {
+  sessionId: string;
+  accessToken: string;
+  refreshToken: string;
+  user: StaffUserInfo;
+}
+
 export const quickcoverApi = {
   baseUrl: API_BASE,
   healthCheck: () => apiRequest<{ status?: string }>('/health'),
@@ -117,6 +133,20 @@ export const quickcoverApi = {
     apiRequest<{ accessToken: string; refreshToken: string }>('/auth/verify-otp', {
       method: 'POST',
       body: JSON.stringify({ phone, otp }),
+    }),
+  staffLogin: (identifier: string, password: string) =>
+    apiRequest<StaffLoginResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    }),
+  staffLogout: (token: string) =>
+    apiRequest<{ revoked: boolean }>('/auth/logout', {
+      method: 'POST',
+      token,
+    }),
+  staffMe: (token: string) =>
+    apiRequest<{ userId: string; userType: string; roles: string[]; permissions: string[] }>('/auth/me', {
+      token,
     }),
   createQuote: (payload: {
     productCode: string;

@@ -304,14 +304,6 @@ export function AppHeader({
         <div className="border-b border-border/80 bg-background text-xs text-body">
           <div className="mx-auto flex min-h-11 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="hidden items-center gap-3 md:flex">
-              <button type="button" onClick={() => go('admin')} className="inline-flex min-h-11 cursor-pointer items-center font-semibold transition-colors hover:text-heading">
-                Admin
-              </button>
-              <span className="text-slate-300" aria-hidden="true">|</span>
-              <button type="button" onClick={() => go('employee')} className="inline-flex min-h-11 cursor-pointer items-center font-semibold transition-colors hover:text-heading">
-                Employee
-              </button>
-              <span className="text-slate-300" aria-hidden="true">|</span>
               <button type="button" onClick={() => go('agent')} className="inline-flex min-h-11 cursor-pointer items-center font-semibold transition-colors hover:text-heading">
                 Agent / POSP
               </button>
@@ -633,16 +625,10 @@ export function AppHeader({
                 Renew Policy
               </button>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-semibold text-body">
-                <span className="text-muted">Portals</span>
+                <span className="text-muted">Partner Portal</span>
                 <div className="flex flex-wrap gap-4">
-                  <button type="button" onClick={() => go('admin')} className="inline-flex min-h-11 cursor-pointer items-center hover:text-heading">
-                    Admin
-                  </button>
-                  <button type="button" onClick={() => go('employee')} className="inline-flex min-h-11 cursor-pointer items-center hover:text-heading">
-                    Employee
-                  </button>
                   <button type="button" onClick={() => go('agent')} className="inline-flex min-h-11 cursor-pointer items-center hover:text-heading">
-                    Agent
+                    Agent / POSP
                   </button>
                 </div>
               </div>

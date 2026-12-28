@@ -1,4 +1,5 @@
 import { PrismaClient, InsuranceCategory } from '@prisma/client';
+import { hashPassword } from '../src/common/crypto.util';
 
 const prisma = new PrismaClient();
 
@@ -88,6 +89,71 @@ async function main() {
       description: 'Default validity window for generated quotations.',
     },
   });
+
+  // Optional env-driven provisioning for Admin & Employee login credentials.
+  // Never hardcode passwords in source code; set SEED_* variables in backend/.env.
+  const seedAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const seedAdminPhone = process.env.SEED_ADMIN_PHONE?.trim() || '9000000001';
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (seedAdminEmail && seedAdminPassword && seedAdminPassword.length >= 8) {
+    const adminRole = await prisma.role.findUnique({ where: { code: 'ADMIN' } });
+    const adminUser = await prisma.user.upsert({
+      where: { email: seedAdminEmail },
+      update: { passwordHash: hashPassword(seedAdminPassword), userType: 'ADMIN', isActive: true },
+      create: {
+        email: seedAdminEmail,
+        phone: seedAdminPhone,
+        passwordHash: hashPassword(seedAdminPassword),
+        userType: 'ADMIN',
+        isActive: true,
+      },
+    });
+    if (adminRole) {
+      await prisma.userRole.upsert({
+        where: { userId_roleId: { userId: adminUser.id, roleId: adminRole.id } },
+        update: {},
+        create: { userId: adminUser.id, roleId: adminRole.id },
+      });
+    }
+    console.log(`Seeded ADMIN login for ${seedAdminEmail}.`);
+  }
+
+  const seedEmpEmail = process.env.SEED_EMPLOYEE_EMAIL?.trim().toLowerCase();
+  const seedEmpPhone = process.env.SEED_EMPLOYEE_PHONE?.trim() || '9000000002';
+  const seedEmpPassword = process.env.SEED_EMPLOYEE_PASSWORD;
+  if (seedEmpEmail && seedEmpPassword && seedEmpPassword.length >= 8) {
+    const empRole = await prisma.role.findUnique({ where: { code: 'CLAIMS_EXECUTIVE' } });
+    const empUser = await prisma.user.upsert({
+      where: { email: seedEmpEmail },
+      update: { passwordHash: hashPassword(seedEmpPassword), userType: 'EMPLOYEE', isActive: true },
+      create: {
+        email: seedEmpEmail,
+        phone: seedEmpPhone,
+        passwordHash: hashPassword(seedEmpPassword),
+        userType: 'EMPLOYEE',
+        isActive: true,
+      },
+    });
+    await prisma.employee.upsert({
+      where: { userId: empUser.id },
+      update: {},
+      create: {
+        userId: empUser.id,
+        employeeCode: 'EMP-001',
+        fullName: 'QuickCover Operations Executive',
+        designation: 'Claims Executive',
+        department: 'Claims Operations',
+      },
+    });
+    if (empRole) {
+      await prisma.userRole.upsert({
+        where: { userId_roleId: { userId: empUser.id, roleId: empRole.id } },
+        update: {},
+        create: { userId: empUser.id, roleId: empRole.id },
+      });
+    }
+    console.log(`Seeded EMPLOYEE login for ${seedEmpEmail}.`);
+  }
 
   console.log('Development seed completed (no fake production metrics seeded).');
 }

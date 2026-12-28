@@ -5,6 +5,7 @@ import { PageTransition } from './components/three/PageTransition';
 import { DashboardSkeleton, GlobalLoader } from './components/three/GlobalLoader';
 import { ToastContainer } from './components/three/ToastContainer';
 import { CookieConsent } from './components/ui';
+import { StaffAuthGate, type StaffPortalKind, type StaffSession } from './components/StaffAuthGate';
 import { QuoteRequest } from './lib/types';
 import { LoginModal, QuoteModal, BackToTopButton } from './components/Modals';
 import { ProductTabId } from './data/insuranceData';
@@ -234,6 +235,7 @@ export function App() {
   const [language, setLanguage] = useState<LanguageOption>(LANGUAGES_14[0]);
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [staffSessions, setStaffSessions] = useState<Partial<Record<StaffPortalKind, StaffSession>>>({});
   const { loaderActive, loaderVariant, loaderMessage, loaderProgress, showLoader, hideLoader, intendedRedirect, setIntendedRedirect, pushToast } =
     useUiStore();
 
@@ -390,6 +392,54 @@ export function App() {
   const isDashboardRoute =
     parsed.route === 'admin' || parsed.route === 'employee' || parsed.route === 'agent' || parsed.route === 'portal';
 
+  const isSeparateInternalPortal = parsed.route === 'admin' || parsed.route === 'employee';
+
+  const handleStaffAuthenticated = (session: StaffSession) => {
+    setStaffSessions((prev) => ({ ...prev, [session.portal]: session }));
+    pushToast('success', `Signed in to ${session.portal === 'admin' ? 'Admin Console' : 'Employee Portal'}.`);
+  };
+
+  const handleStaffSignOut = (portal: StaffPortalKind) => {
+    setStaffSessions((prev) => {
+      const next = { ...prev };
+      delete next[portal];
+      return next;
+    });
+    pushToast('info', `Signed out of ${portal === 'admin' ? 'Admin Console' : 'Employee Portal'}.`);
+  };
+
+  if (isSeparateInternalPortal) {
+    const portalKind: StaffPortalKind = parsed.route === 'admin' ? 'admin' : 'employee';
+    return (
+      <ErrorBoundary>
+        <StaffAuthGate
+          portal={portalKind}
+          session={staffSessions[portalKind] ?? null}
+          onAuthenticated={handleStaffAuthenticated}
+          onSignOut={handleStaffSignOut}
+        >
+          <Suspense fallback={<DashboardSkeleton />}>
+            {portalKind === 'admin' ? (
+              <AdminControlCenter
+                state={state}
+                onAdvanceClaim={handleAdvanceClaim}
+                onRenewPolicy={handleRenewPolicy}
+                onResolveTicket={handleResolveTicket}
+              />
+            ) : (
+              <EmployeePortalApp
+                state={state}
+                onAdvanceClaim={handleAdvanceClaim}
+                onResolveTicket={handleResolveTicket}
+              />
+            )}
+          </Suspense>
+        </StaffAuthGate>
+        <ToastContainer />
+      </ErrorBoundary>
+    );
+  }
+
   const transitionKey = parsed.route === 'insurance' && parsed.productSlug ? `insurance-${parsed.productSlug}` : parsed.route;
 
   return (
@@ -462,21 +512,6 @@ export function App() {
               {parsed.route === 'grievance' && <GrievancePage onNavigate={navigate} />}
               {parsed.route === 'privacy' && <PrivacyPage onNavigate={navigate} />}
               {parsed.route === 'terms' && <TermsPage onNavigate={navigate} />}
-              {parsed.route === 'admin' && (
-                <AdminControlCenter
-                  state={state}
-                  onAdvanceClaim={handleAdvanceClaim}
-                  onRenewPolicy={handleRenewPolicy}
-                  onResolveTicket={handleResolveTicket}
-                />
-              )}
-              {parsed.route === 'employee' && (
-                <EmployeePortalApp
-                  state={state}
-                  onAdvanceClaim={handleAdvanceClaim}
-                  onResolveTicket={handleResolveTicket}
-                />
-              )}
               {parsed.route === 'agent' && <AgentPortalApp state={state} onNavigate={navigate} />}
               {parsed.route === 'quote' && <QuoteWizardPage onNavigateHash={navigateHash} />}
               {parsed.route === 'quoteResults' && <QuoteResultsPage onNavigateHash={navigateHash} />}

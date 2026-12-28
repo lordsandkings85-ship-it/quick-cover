@@ -141,12 +141,18 @@ export class AuthService {
   }
 
   async staffLogin(identifier: string, password: string, meta: { ip?: string; userAgent?: string }) {
+    const trimmed = identifier.trim();
     const user = await this.prisma.user.findFirst({
-      where: { OR: [{ email: identifier }, { phone: identifier }] },
+      where: {
+        OR: [
+          { email: { equals: trimmed, mode: 'insensitive' } },
+          { phone: trimmed },
+        ],
+      },
       include: { roles: { include: { role: { include: { permissions: { include: { permission: true } } } } } } },
     });
 
-    if (!user || !user.passwordHash || !user.isActive) {
+    if (!user || user.userType === 'CUSTOMER' || !user.passwordHash || !user.isActive) {
       throw new UnauthorizedException('Invalid credentials.');
     }
     if (user.lockedUntil && user.lockedUntil > new Date()) {

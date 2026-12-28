@@ -66,10 +66,14 @@ test.describe('QuickCover E2E flows (Phase 1–3)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Terms & conditions/i);
 
     await page.goto('/#/admin');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Admin management console/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Admin Console Sign In/i);
+    await expect(page.getByLabel('Corporate Email or Mobile Number')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Get a Quote' })).toHaveCount(0);
 
     await page.goto('/#/employee');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Employee portal/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Employee Portal Sign In/i);
+    await expect(page.getByLabel('Corporate Email or Mobile Number')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Get a Quote' })).toHaveCount(0);
 
     await page.goto('/#/agent');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Agent portal/i);
@@ -89,6 +93,8 @@ test.describe('QuickCover E2E flows (Phase 1–3)', () => {
 
   test('renders Phase 2 homepage sections and header actions', async ({ page }) => {
     await page.goto('/#/');
+    await expect(page.locator('header').getByRole('button', { name: 'Admin', exact: true })).toHaveCount(0);
+    await expect(page.locator('header').getByRole('button', { name: 'Employee', exact: true })).toHaveCount(0);
     for (const heading of [
       'Quick Quote Studio',
       'Protection for every priority',
@@ -147,6 +153,8 @@ test.describe('QuickCover E2E flows (Phase 1–3)', () => {
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
     const mobileNav = page.getByRole('navigation', { name: 'Mobile navigation' });
     await expect(mobileNav).toBeVisible();
+    await expect(page.locator('#mobile-nav').getByRole('button', { name: 'Admin', exact: true })).toHaveCount(0);
+    await expect(page.locator('#mobile-nav').getByRole('button', { name: 'Employee', exact: true })).toHaveCount(0);
     await mobileNav.getByRole('button', { name: 'Claims' }).click();
     await expect(page).toHaveURL(/#\/claims$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Claims assistance/i);

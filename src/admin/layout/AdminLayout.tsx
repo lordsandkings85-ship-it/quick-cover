@@ -142,7 +142,7 @@ export function AdminLayout({
       <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
           <aside
-            className={`hidden lg:block sticky top-28 max-h-[82vh] overflow-y-auto rounded-[20px] border p-3.5 ${
+            className={`hidden lg:block sticky top-20 max-h-[84vh] overflow-y-auto rounded-[20px] border p-3.5 ${
               dark ? 'border-slate-800 bg-slate-900' : 'border-border bg-surface shadow-xs'
             }`}
           >
