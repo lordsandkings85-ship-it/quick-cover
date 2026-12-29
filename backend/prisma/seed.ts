@@ -1,5 +1,18 @@
+import { existsSync, readFileSync } from 'fs';
+import { resolve } from 'path';
 import { PrismaClient, InsuranceCategory } from '@prisma/client';
 import { hashPassword } from '../src/common/crypto.util';
+
+// Load backend/.env when run via ts-node without overriding existing env vars.
+const envPath = resolve(__dirname, '../.env');
+if (existsSync(envPath)) {
+  for (const line of readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (match && process.env[match[1]] === undefined) {
+      process.env[match[1]] = match[2].trim().replace(/^["']|["']$/g, '');
+    }
+  }
+}
 
 const prisma = new PrismaClient();
 
@@ -9,6 +22,8 @@ async function main() {
   }
 
   const roles = [
+    { code: 'SUPER_ADMIN', name: 'Super Administrator' },
+    { code: 'ORGANIZATION_ADMIN', name: 'Organization Administrator' },
     { code: 'ADMIN', name: 'Platform Administrator' },
     { code: 'INSURANCE_MANAGER', name: 'Insurance Manager' },
     { code: 'SALES_EXECUTIVE', name: 'Sales Executive' },
@@ -17,7 +32,10 @@ async function main() {
     { code: 'CLAIMS_EXECUTIVE', name: 'Claims Executive' },
     { code: 'CUSTOMER_SUPPORT', name: 'Customer Support' },
     { code: 'FINANCE_EXECUTIVE', name: 'Finance Executive' },
+    { code: 'FINANCE_MANAGER', name: 'Finance Manager' },
+    { code: 'SUPPORT_MANAGER', name: 'Support Manager' },
     { code: 'OPERATIONS_MANAGER', name: 'Operations Manager' },
+    { code: 'AUDITOR', name: 'Compliance Auditor' },
     { code: 'AGENT', name: 'POSP Agent' },
     { code: 'CUSTOMER', name: 'Customer' },
   ];

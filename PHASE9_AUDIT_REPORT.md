@@ -30,12 +30,10 @@
 - **Result:** **`found 0 vulnerabilities`** (verified via `npm.cmd audit --omit=dev`).
 
 ### Backend (`d:\work\insurance\backend`)
-- **Initial Result:** **15 vulnerabilities (`4 moderate`, `11 high`)** — all transitive dependencies under NestJS v10 / Prisma v6:
-  - `deepmerge-ts` (high, via `@prisma/config`) — fixable non-breaking via `npm audit fix`
-  - `effect` (high, via `@prisma/config`) — fixable non-breaking via `npm audit fix`
-  - `file-type` (moderate, via `@nestjs/common`) — fixable non-breaking via `npm audit fix`
-  - `qs` (moderate, via Express) — fixable non-breaking via `npm audit fix`
+- **Result:** **15 vulnerabilities (`4 moderate`, `11 high`)** — all transitive dependencies under NestJS v10 / Prisma v6:
+  - `deepmerge-ts` (high, via `@prisma/config`), `effect` (high, via `@prisma/config`), `file-type` (moderate, via `@nestjs/common`), `qs` (moderate, via Express)
   - `body-parser`, `multer`, `js-yaml`, `lodash`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/swagger` — **breaking upgrade required** (NestJS v12) before production launch. Track as **HIGH** remediation ticket for pre-production hardening.
+- **Note (verified 2026-12-29):** Running `npm audit fix` without `--force` is **unsafe** on this lockfile because it downgrades `@nestjs/common` to `<10.4.16` (introducing `GHSA-cj7v-w2c7-cp7c`) and downgrades `prisma` CLI to `6.12.0` while `@prisma/client` remains `6.19.3`. Reverted immediately; remediate via a planned NestJS + Prisma major upgrade instead.
 
 ---
 
