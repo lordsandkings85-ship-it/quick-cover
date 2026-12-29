@@ -76,7 +76,9 @@ test.describe('QuickCover E2E flows (Phase 1–3)', () => {
     await expect(page.getByRole('button', { name: 'Get a Quote' })).toHaveCount(0);
 
     await page.goto('/#/agent');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Agent portal/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Agent Portal Sign In/i);
+    await expect(page.getByLabel('Corporate Email or Mobile Number')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Get a Quote' })).toHaveCount(0);
 
     await page.goto('/#/unknown-route-xyz');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Page not found/i);

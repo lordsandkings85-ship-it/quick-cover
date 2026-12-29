@@ -39,7 +39,15 @@ import {
   Textarea,
 } from '../components/ui';
 import type { PageRoute } from '../components/AppShell';
-import { CLAIM_FAQ_IDS, CLAIM_PROCESS_STEPS, CLAIM_TYPE_GUIDES, type ClaimTypeGuide } from '../data/claimsContent';
+import {
+  CLAIM_FAQ_IDS,
+  CLAIM_LIFECYCLE_STAGES,
+  CLAIM_PROCESS_STEPS,
+  CLAIM_REGULATORY_CAUTION,
+  CLAIM_ROLES,
+  CLAIM_TYPE_GUIDES,
+  type ClaimTypeGuide,
+} from '../data/claimsContent';
 import { FAQ_ENTRIES } from '../data/faqContent';
 import { SURVEYOR_DUTIES } from '../data/extendedFeatures';
 import {
@@ -55,6 +63,7 @@ import { parseIndianPAN } from '../lib/validators';
 const CLAIM_TYPE_ICONS: Record<ClaimTypeGuide['id'], LucideIcon> = {
   motor: Car,
   health: HeartPulse,
+  life: ShieldCheck,
   travel: Plane,
   home: HomeIcon,
   business: Building2,
@@ -170,7 +179,7 @@ export function ClaimsPage({
           />
 
           <div
-            className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+            className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
             role="tablist"
             aria-label="Select claim type"
           >
@@ -289,6 +298,36 @@ export function ClaimsPage({
               </li>
             ))}
           </ol>
+
+          <div className="mt-6 grid gap-5 lg:grid-cols-2">
+            <BentoCard padding="lg" className="space-y-3">
+              <h3 className="font-display text-base font-extrabold text-heading">Detailed 12-stage claim lifecycle</h3>
+              <ol className="grid gap-2 sm:grid-cols-2 text-xs">
+                {CLAIM_LIFECYCLE_STAGES.map((item, idx) => (
+                  <li key={item.stage} className="rounded-xl border border-border bg-background p-2.5">
+                    <p className="font-bold text-heading">
+                      {idx + 1}. {item.stage}
+                    </p>
+                    <p className="mt-0.5 text-muted">{item.description}</p>
+                  </li>
+                ))}
+              </ol>
+            </BentoCard>
+            <BentoCard padding="lg" className="space-y-3">
+              <h3 className="font-display text-base font-extrabold text-heading">Claim assessment roles</h3>
+              <ul className="grid gap-2 sm:grid-cols-2 text-xs">
+                {CLAIM_ROLES.map((item) => (
+                  <li key={item.role} className="rounded-xl border border-border bg-background p-2.5">
+                    <p className="font-bold text-heading">{item.role}</p>
+                    <p className="mt-0.5 text-muted">{item.responsibility}</p>
+                  </li>
+                ))}
+              </ul>
+              <Alert tone="info" title="Regulatory timeline & RFI caution">
+                {CLAIM_REGULATORY_CAUTION}
+              </Alert>
+            </BentoCard>
+          </div>
         </section>
 
         {/* 3. Claim FAQs */}

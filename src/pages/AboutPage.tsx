@@ -27,6 +27,14 @@ import {
 } from '../components/ui';
 import type { PageRoute } from '../components/AppShell';
 import { SUPPORT_EMAIL, SUPPORT_LOCATION } from '../components/AppShell';
+import {
+  CRITICAL_DISTINCTION,
+  DEPARTMENTS,
+  FREE_LOOK_DISCLOSURE,
+  OPERATING_MODELS,
+  REGULATOR_RESOURCES,
+  SEGREGATION_OF_DUTIES,
+} from '../data/blueprintData';
 
 type FocusSection = 'careers' | 'partners';
 
@@ -331,6 +339,51 @@ export function AboutPage({ onNavigate }: { onNavigate: (r: PageRoute) => void }
             corporate agent or insurance intermediary. Applicable intermediary and insurer registration details will be
             published here after verification, before any commercial solicitation begins.
           </p>
+
+          <BentoCard padding="lg" className="mt-6 space-y-4">
+            <h3 className="font-display text-lg font-extrabold text-heading">Indian insurance operating models &amp; boundaries</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-xs">
+                <thead className="border-b border-border text-muted">
+                  <tr>
+                    <th className="py-2.5 pr-4">Model</th>
+                    <th className="py-2.5 px-4">Role</th>
+                    <th className="py-2.5 pl-4">Important boundary</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {OPERATING_MODELS.map((m) => (
+                    <tr key={m.model}>
+                      <td className="py-2.5 pr-4 font-bold text-heading whitespace-nowrap">{m.model}</td>
+                      <td className="py-2.5 px-4 text-body">{m.role}</td>
+                      <td className="py-2.5 pl-4 text-muted">{m.boundary}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="rounded-2xl border border-primary/50 bg-primary-soft/60 p-4 text-xs leading-relaxed text-heading">
+              <strong className="font-bold">Critical distinction: </strong>
+              {CRITICAL_DISTINCTION}
+            </div>
+            <p className="text-xs leading-relaxed text-muted">
+              <strong className="text-heading">Free-look note: </strong>
+              {FREE_LOOK_DISCLOSURE}
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1 text-xs">
+              {REGULATOR_RESOURCES.map((res) => (
+                <a
+                  key={res.url}
+                  href={res.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 font-semibold text-heading transition-colors hover:border-primary hover:bg-primary-soft"
+                >
+                  {res.label}
+                </a>
+              ))}
+            </div>
+          </BentoCard>
         </section>
 
         {/* Team */}
@@ -368,6 +421,21 @@ export function AboutPage({ onNavigate }: { onNavigate: (r: PageRoute) => void }
               </a>
             </BentoCard>
           </div>
+          <BentoCard padding="lg" className="mt-6 space-y-3">
+            <h3 className="font-display text-base font-extrabold text-heading">Target departments &amp; segregation of duties</h3>
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+              {DEPARTMENTS.map((d) => (
+                <div key={d.department} className="rounded-xl border border-border bg-background p-3">
+                  <p className="font-bold text-heading">{d.department}</p>
+                  <p className="mt-0.5 text-muted">{d.responsibilities}</p>
+                </div>
+              ))}
+            </div>
+            <p className="rounded-xl border border-border bg-background px-4 py-3 text-xs leading-relaxed text-body">
+              <strong className="text-heading">Segregation of duties: </strong>
+              {SEGREGATION_OF_DUTIES}
+            </p>
+          </BentoCard>
         </section>
 
         {/* Careers */}

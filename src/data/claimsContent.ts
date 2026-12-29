@@ -1,5 +1,5 @@
 export interface ClaimTypeGuide {
-  id: 'motor' | 'health' | 'travel' | 'home' | 'business';
+  id: 'motor' | 'health' | 'life' | 'travel' | 'home' | 'business';
   label: string;
   bestFor: string;
   summary: string;
@@ -63,6 +63,32 @@ export const CLAIM_TYPE_GUIDES: ClaimTypeGuide[] = [
       'Initial waiting periods (commonly 30 days), specified-disease waiting periods and pre-existing disease waiting periods apply as stated in the policy.',
       'Sub-limits, room-rent caps, co-payment and deductibles reduce the payable amount as per policy terms.',
       'Disclose pre-existing conditions accurately at proposal — non-disclosure is a common reason for claim disputes.',
+    ],
+  },
+  {
+    id: 'life',
+    label: 'Life',
+    bestFor: 'Death benefit claims by nominees and survival / maturity benefits',
+    summary:
+      'For a death claim, the registered nominee or entitled claimant notifies the insurer promptly and submits the claim form, death certificate and required verification records. Maturity claims follow a separate survival verification process.',
+    firstSteps: [
+      'Notify the authorised life insurer’s claims desk with the policy number and claimant contact details.',
+      'Collect the original or certified death certificate and hospital / police records where applicable.',
+      'Submit identity proof, relationship proof and bank account details of the nominee or entitled claimant.',
+      'Track insurer verification updates and keep copies of all submitted acknowledgements.',
+    ],
+    documents: [
+      'Completed life insurance claim form',
+      'Policy bond / policy schedule',
+      'Certified death certificate issued by the competent authority',
+      'Nominee identity proof (PAN / Aadhaar / passport) and cancelled cheque / bank details',
+      'Medical records, hospital discharge summary or attending physician certificate where applicable',
+      'FIR / post-mortem / final police report in case of accidental or unnatural death',
+    ],
+    notes: [
+      'Under Section 45 of the Insurance Act (subject to current statutory rules), misrepresentation and fraud provisions govern claim investigation windows.',
+      'A missing document triggers a request for information rather than an automatic rejection; always respond within the insurer’s requested timeframe.',
+      'Riders (accidental death, critical illness, waiver of premium) require separate supporting evidence specific to the rider wording.',
     ],
   },
   {
@@ -175,6 +201,35 @@ export const CLAIM_PROCESS_STEPS = [
       'On approval, the insurer settles the payable amount as per the policy and asks for a discharge voucher or NEFT details. Keep copies of the settlement letter.',
   },
 ];
+
+export const CLAIM_LIFECYCLE_STAGES = [
+  { stage: 'Draft', description: 'Customer has started but not submitted claim details.' },
+  { stage: 'Submitted', description: 'Claim intimation has been submitted.' },
+  { stage: 'Registered', description: 'Insurer or authorized claims system has registered the claim.' },
+  { stage: 'Documents required', description: 'Additional evidence has been requested.' },
+  { stage: 'Under review', description: 'Policy, event and documents are being assessed.' },
+  { stage: 'Inspection / investigation', description: 'Survey, medical review or investigation is underway where applicable.' },
+  { stage: 'Approved', description: 'Insurer has approved eligible benefit or amount.' },
+  { stage: 'Partially approved', description: 'Some items or amounts are approved and others are disallowed.' },
+  { stage: 'Rejected', description: 'Insurer has issued a rejection decision with reasons.' },
+  { stage: 'Payment processing', description: 'Settlement payment is being processed.' },
+  { stage: 'Settled', description: 'Insurer-confirmed settlement has been completed.' },
+  { stage: 'Closed', description: 'Claim record is closed under applicable process.' },
+] as const;
+
+export const CLAIM_ROLES = [
+  { role: 'Claims executive', responsibility: 'Intake, initial completeness and customer communication' },
+  { role: 'Claims officer', responsibility: 'Review, coordination and workflow updates' },
+  { role: 'Surveyor / loss assessor', responsibility: 'Assessment when appointed and required' },
+  { role: 'Medical reviewer', responsibility: 'Authorized review of medical information' },
+  { role: 'Investigation officer', responsibility: 'Referred case investigation' },
+  { role: 'Claims manager', responsibility: 'Oversight and delegated review' },
+  { role: 'Finance officer', responsibility: 'Settlement payment and reconciliation' },
+  { role: 'Compliance', responsibility: 'Audit, complaints and regulatory oversight' },
+] as const;
+
+export const CLAIM_REGULATORY_CAUTION =
+  'Applicable IRDAI policyholder rules include specific timelines for relevant health cashless pre-authorization, discharge authorization and health reimbursement claims. Always check the current official circular before configuring SLA deadlines; never promise that every claim settles within one generic period. A missing document alone should trigger a request for information rather than an automatic rejection.';
 
 export const CLAIM_FAQ_IDS = [
   'claim-approval',

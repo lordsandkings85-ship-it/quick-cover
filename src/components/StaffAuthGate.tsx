@@ -1,9 +1,9 @@
 import { FormEvent, ReactNode, useState } from 'react';
-import { Briefcase, Eye, EyeOff, Lock, LogOut, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Briefcase, Eye, EyeOff, Lock, LogOut, ShieldCheck, UserCheck, ArrowRight } from 'lucide-react';
 import { quickcoverApi, type StaffLoginResponse } from '../lib/apiClient';
 import { Alert } from './ui';
 
-export type StaffPortalKind = 'admin' | 'employee';
+export type StaffPortalKind = 'admin' | 'employee' | 'agent';
 
 export interface StaffSession {
   portal: StaffPortalKind;
@@ -68,6 +68,16 @@ const PORTAL_CONFIG: Record<
     ],
     placeholder: 'employee@company.example',
     badge: 'STAFF ACCESS',
+  },
+  agent: {
+    title: 'Agent Portal',
+    eyebrow: 'Authorized Partner Workspace',
+    heading: 'Agent Portal Sign In',
+    description:
+      'Authorized POSP agents only. Sign in with your registered agent email or mobile number and password to manage attributable leads and commissions.',
+    allowedRoles: ['SUPER_ADMIN', 'ORGANIZATION_ADMIN', 'ADMIN', 'AGENT'],
+    placeholder: 'agent@company.example',
+    badge: 'AGENT ACCESS',
   },
 };
 
@@ -162,7 +172,7 @@ export function StaffAuthGate({
     onSignOut(portal);
   };
 
-  const PortalIcon = portal === 'admin' ? ShieldCheck : Briefcase;
+  const PortalIcon = portal === 'admin' ? ShieldCheck : portal === 'agent' ? UserCheck : Briefcase;
 
   if (!isAuthorizedSession) {
     return (

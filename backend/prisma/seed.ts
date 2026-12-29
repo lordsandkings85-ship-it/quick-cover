@@ -173,6 +173,42 @@ async function main() {
     console.log(`Seeded EMPLOYEE login for ${seedEmpEmail}.`);
   }
 
+  const seedAgentEmail = process.env.SEED_AGENT_EMAIL?.trim().toLowerCase();
+  const seedAgentPhone = process.env.SEED_AGENT_PHONE?.trim() || '9000000003';
+  const seedAgentPassword = process.env.SEED_AGENT_PASSWORD;
+  if (seedAgentEmail && seedAgentPassword && seedAgentPassword.length >= 8) {
+    const agentRole = await prisma.role.findUnique({ where: { code: 'AGENT' } });
+    const agentUser = await prisma.user.upsert({
+      where: { email: seedAgentEmail },
+      update: { passwordHash: hashPassword(seedAgentPassword), userType: 'AGENT', isActive: true },
+      create: {
+        email: seedAgentEmail,
+        phone: seedAgentPhone,
+        passwordHash: hashPassword(seedAgentPassword),
+        userType: 'AGENT',
+        isActive: true,
+      },
+    });
+    await prisma.agent.upsert({
+      where: { userId: agentUser.id },
+      update: {},
+      create: {
+        userId: agentUser.id,
+        agentCode: 'AGT-001',
+        fullName: 'QuickCover Local POSP Agent',
+        verificationStatus: 'PENDING',
+      },
+    });
+    if (agentRole) {
+      await prisma.userRole.upsert({
+        where: { userId_roleId: { userId: agentUser.id, roleId: agentRole.id } },
+        update: {},
+        create: { userId: agentUser.id, roleId: agentRole.id },
+      });
+    }
+    console.log(`Seeded AGENT login for ${seedAgentEmail}.`);
+  }
+
   console.log('Development seed completed (no fake production metrics seeded).');
 }
 

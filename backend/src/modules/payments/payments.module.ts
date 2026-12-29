@@ -12,11 +12,15 @@ import {
   NotFoundException,
   UnauthorizedException,
   ServiceUnavailableException,
+  UseGuards,
 } from '@nestjs/common';
 import { IsString, IsNumber, Min } from 'class-validator';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.module';
+import { JwtAuthGuard, Roles, RolesGuard } from '../../common/auth.guards';
+import { assertDifferentActor } from '../../common/mfa.util';
+import { AuthModule } from '../auth/auth.module';
 
 class CreateOrderDto {
   @IsString()
@@ -219,21 +223,36 @@ export class PaymentsController {
   }
 
   @Get('history')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ORGANIZATION_ADMIN', 'ADMIN', 'FINANCE_MANAGER', 'AUDITOR')
   history() {
     return this.payments.listHistory();
   }
 
   @Get(':id/receipt')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   receipt(@Param('id') id: string) {
     return this.payments.getReceipt(id);
   }
 
   @Post(':id/refund')
-  refund(@Param('id') id: string, @Body() body: { reason: string; amountInr?: number }) {
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER')
+  refund(
+    @Param('id') id: string,
+    @Body() body: { reason: string; amountInr?: number; initiatorUserId?: string },
+    @Req() req: any,
+  ) {
+    assertDifferentActor('refund', body.initiatorUserId, req.user?.sub);
     return this.payments.requestRefund(id, body.reason, body.amountInr);
   }
 
   @Get(':id')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   findOne(@Param('id') id: string) {
     return this.payments.findById(id);
   }
@@ -275,6 +294,7 @@ export class PaymentsController {
 }
 
 @Module({
+  imports: [AuthModule],
   controllers: [PaymentsController],
   providers: [PaymentsService],
 })

@@ -87,6 +87,8 @@ export const PRODUCT_PAGE_EXTRAS: Record<ProductSlug, ProductPageExtras> = {
       'Key & Lock Replacement': 'Reimburses eligible costs for replacing lost or damaged car keys and lock sets.',
       'Roadside Assistance': 'Provides assistance such as towing, fuel delivery, jump-start or flat-tyre help where offered.',
       'NCB Protection': 'Preserves your accumulated No Claim Bonus after one claim during the policy year, subject to insurer conditions.',
+      'Tyre Protection': 'Covers eligible damage to tyres and tubes such as cuts, bursts or bulges not caused by normal wear, as per insurer terms.',
+      'Personal Belongings Cover': 'Covers eligible loss or damage to specified personal items inside the locked vehicle, subject to sub-limits and exclusions.',
     },
     claimSteps: CLAIM_PROCESS_STEPS,
     highlights: [

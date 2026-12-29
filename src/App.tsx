@@ -392,11 +392,14 @@ export function App() {
   const isDashboardRoute =
     parsed.route === 'admin' || parsed.route === 'employee' || parsed.route === 'agent' || parsed.route === 'portal';
 
-  const isSeparateInternalPortal = parsed.route === 'admin' || parsed.route === 'employee';
+  const isSeparateInternalPortal =
+    parsed.route === 'admin' || parsed.route === 'employee' || parsed.route === 'agent';
 
   const handleStaffAuthenticated = (session: StaffSession) => {
     setStaffSessions((prev) => ({ ...prev, [session.portal]: session }));
-    pushToast('success', `Signed in to ${session.portal === 'admin' ? 'Admin Console' : 'Employee Portal'}.`);
+    const label =
+      session.portal === 'admin' ? 'Admin Console' : session.portal === 'agent' ? 'Agent Portal' : 'Employee Portal';
+    pushToast('success', `Signed in to ${label}.`);
   };
 
   const handleStaffSignOut = (portal: StaffPortalKind) => {
@@ -405,11 +408,13 @@ export function App() {
       delete next[portal];
       return next;
     });
-    pushToast('info', `Signed out of ${portal === 'admin' ? 'Admin Console' : 'Employee Portal'}.`);
+    const label = portal === 'admin' ? 'Admin Console' : portal === 'agent' ? 'Agent Portal' : 'Employee Portal';
+    pushToast('info', `Signed out of ${label}.`);
   };
 
   if (isSeparateInternalPortal) {
-    const portalKind: StaffPortalKind = parsed.route === 'admin' ? 'admin' : 'employee';
+    const portalKind: StaffPortalKind =
+      parsed.route === 'admin' ? 'admin' : parsed.route === 'agent' ? 'agent' : 'employee';
     const activeSession = staffSessions[portalKind] ?? null;
     return (
       <ErrorBoundary>
@@ -427,6 +432,12 @@ export function App() {
                 onAdvanceClaim={handleAdvanceClaim}
                 onRenewPolicy={handleRenewPolicy}
                 onResolveTicket={handleResolveTicket}
+              />
+            ) : portalKind === 'agent' ? (
+              <AgentPortalApp
+                state={state}
+                accessToken={activeSession?.accessToken}
+                onNavigate={navigate}
               />
             ) : (
               <EmployeePortalApp
@@ -515,7 +526,6 @@ export function App() {
               {parsed.route === 'grievance' && <GrievancePage onNavigate={navigate} />}
               {parsed.route === 'privacy' && <PrivacyPage onNavigate={navigate} />}
               {parsed.route === 'terms' && <TermsPage onNavigate={navigate} />}
-              {parsed.route === 'agent' && <AgentPortalApp state={state} onNavigate={navigate} />}
               {parsed.route === 'quote' && <QuoteWizardPage onNavigateHash={navigateHash} />}
               {parsed.route === 'quoteResults' && <QuoteResultsPage onNavigateHash={navigateHash} />}
               {parsed.route === 'proposal' && (

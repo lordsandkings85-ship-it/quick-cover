@@ -17,6 +17,7 @@ import {
   calculateCommissionInr,
   canAgentSellRegulatedProducts,
 } from '../types/workforce.types';
+import { agentApi } from '../services/workforceApi';
 import { Alert, BentoCard, OutlineButton, PrimaryButton } from '../../components/ui';
 
 type AgentSection =
@@ -46,12 +47,16 @@ const COMMISSION_RATE_PCT = 12;
 
 interface AgentPortalAppProps {
   state: AppState;
+  accessToken?: string;
   onNavigate: (r: PageRoute) => void;
 }
 
-export function AgentPortalApp({ state, onNavigate }: AgentPortalAppProps) {
+export function AgentPortalApp({ state, accessToken, onNavigate }: AgentPortalAppProps) {
   const [section, setSection] = useState<AgentSection>('dashboard');
   const [search, setSearch] = useState('');
+  const [apiConnected, setApiConnected] = useState(false);
+  const [apiLoading, setApiLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [verificationStatus] = useState<AgentVerificationStatus>('VERIFIED');
   const [leads, setLeads] = useState<WorkforceLead[]>(() => {
     try {
@@ -60,10 +65,7 @@ export function AgentPortalApp({ state, onNavigate }: AgentPortalAppProps) {
     } catch {
       // ignore
     }
-    return [
-      { id: 'LD-101', fullName: 'Ankit Verma', phone: '9876501122', product: 'Comprehensive Car', estPremium: 11200, status: 'QUALIFIED', source: 'AGENT' },
-      { id: 'LD-102', fullName: 'Neha Kulkarni', phone: '9822011223', product: 'Health Infinity Wallet', estPremium: 15400, status: 'CONTACTED', source: 'REFERRAL' },
-    ];
+    return [];
   });
   const [leadName, setLeadName] = useState('');
   const [leadPhone, setLeadPhone] = useState('');
@@ -71,6 +73,40 @@ export function AgentPortalApp({ state, onNavigate }: AgentPortalAppProps) {
   const [leadEst, setLeadEst] = useState(9500);
   const [disputeReason, setDisputeReason] = useState('');
   const [disputeMsg, setDisputeMsg] = useState<string | null>(null);
+
+  const loadAgentData = async () => {
+    if (!accessToken) return;
+    setApiLoading(true);
+    setApiError(null);
+    const res = await agentApi.listLeads(accessToken);
+    if (res.ok && Array.isArray(res.data)) {
+      setApiConnected(true);
+      setLeads(
+        res.data.map((raw) => {
+          const l = raw as Record<string, unknown>;
+          return {
+            id: String(l.id ?? ''),
+            fullName: String(l.fullName ?? 'Lead'),
+            phone: String(l.phone ?? ''),
+            product: String(l.productCode ?? 'General'),
+            estPremium: Number(l.estPremium ?? 0),
+            status: (String(l.status ?? 'NEW') as LeadStatus),
+            source: 'AGENT',
+          };
+        }),
+      );
+    } else if (!res.ok) {
+      setApiConnected(false);
+      setApiError(res.error || 'Could not load agent leads from PostgreSQL.');
+    }
+    setApiLoading(false);
+  };
+
+  useEffect(() => {
+    if (accessToken) {
+      void loadAgentData();
+    }
+  }, [accessToken]);
 
   useEffect(() => {
     try {
@@ -96,9 +132,26 @@ export function AgentPortalApp({ state, onNavigate }: AgentPortalAppProps) {
     );
   };
 
-  const addLead = () => {
+  const addLead = async () => {
     if (!leadName.trim() || !/^[6-9]\d{9}$/.test(leadPhone.trim())) return;
     if (leads.some((l) => l.phone === leadPhone.trim())) return;
+    if (accessToken) {
+      setApiError(null);
+      const res = await agentApi.createLead(accessToken, {
+        fullName: leadName.trim(),
+        phone: leadPhone.trim(),
+        productCode: leadProduct,
+        estPremium: leadEst,
+      });
+      if (res.ok) {
+        setLeadName('');
+        setLeadPhone('');
+        await loadAgentData();
+        return;
+      }
+      setApiError(res.error || 'Could not save lead to backend.');
+      return;
+    }
     setLeads((prev) => [
       { id: `LD-${Math.floor(200 + Math.random() * 799)}`, fullName: leadName.trim(), phone: leadPhone.trim(), product: leadProduct, estPremium: leadEst, status: 'NEW', source: 'AGENT' },
       ...prev,
@@ -137,9 +190,27 @@ export function AgentPortalApp({ state, onNavigate }: AgentPortalAppProps) {
         search={search}
         onSearchChange={setSearch}
       >
-        <Alert tone="info" title="Attribution & compliance rule">
-          Connected to <code>/api/v1/agent/*</code> with strict agent-ID isolation. Production commissions are calculated only from verified insurer-issued policies.
+        <Alert tone={apiConnected ? 'success' : 'info'} title="Attribution & compliance rule">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {apiConnected
+                ? 'Synced with PostgreSQL via /api/v1/agent/* with strict agent-ID isolation. Production commissions are calculated only from verified insurer-issued policies.'
+                : 'Connected to /api/v1/agent/* with strict agent-ID isolation. Production commissions are calculated only from verified insurer-issued policies.'}
+            </span>
+            {accessToken && (
+              <button
+                type="button"
+                disabled={apiLoading}
+                onClick={() => void loadAgentData()}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-3 text-[11px] font-bold text-heading"
+              >
+                <RefreshCw className={`h-3 w-3 ${apiLoading ? 'animate-spin' : ''}`} />
+                {apiLoading ? 'Syncing…' : 'Sync Leads'}
+              </button>
+            )}
+          </div>
         </Alert>
+        {apiError && <Alert tone="danger">{apiError}</Alert>}
 
         {section === 'dashboard' && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -167,7 +238,7 @@ export function AgentPortalApp({ state, onNavigate }: AgentPortalAppProps) {
                 <option>Comprehensive Car</option><option>Two-Wheeler</option><option>Health Infinity Wallet</option><option>Term Life</option><option>Travel Cover</option>
               </select>
               <input type="number" min={500} value={leadEst} onChange={(e) => setLeadEst(Number(e.target.value) || 0)} className="h-10 w-full rounded-xl border border-border px-3 text-xs" />
-              <PrimaryButton fullWidth size="sm" onClick={addLead}>Save Lead</PrimaryButton>
+              <PrimaryButton fullWidth size="sm" onClick={() => void addLead()}>Save Lead</PrimaryButton>
             </BentoCard>
             <div className="lg:col-span-7 space-y-3">
               {leads.filter((l) => `${l.fullName} ${l.product}`.toLowerCase().includes(search.toLowerCase())).map((l) => (
@@ -203,7 +274,27 @@ export function AgentPortalApp({ state, onNavigate }: AgentPortalAppProps) {
               <h3 className="font-display text-sm font-bold text-heading">Raise Commission Dispute</h3>
               <div className="flex flex-wrap gap-2">
                 <input value={disputeReason} onChange={(e) => setDisputeReason(e.target.value)} placeholder="Describe discrepancy..." className="h-10 flex-1 min-w-[200px] rounded-xl border border-border px-3 text-xs" />
-                <PrimaryButton size="sm" onClick={() => { if (!disputeReason.trim()) return; setDisputeMsg('Dispute recorded locally. Connect backend API for Finance review.'); setDisputeReason(''); }}>Submit Dispute</PrimaryButton>
+                <PrimaryButton
+                  size="sm"
+                  onClick={async () => {
+                    const reason = disputeReason.trim();
+                    if (!reason) return;
+                    if (accessToken) {
+                      const res = await agentApi.submitDispute(accessToken, { reason });
+                      setDisputeMsg(
+                        res.ok
+                          ? 'Commission dispute submitted to Finance queue.'
+                          : res.error || 'Could not submit dispute.',
+                      );
+                      if (res.ok) setDisputeReason('');
+                      return;
+                    }
+                    setDisputeMsg('Dispute recorded locally. Connect backend API for Finance review.');
+                    setDisputeReason('');
+                  }}
+                >
+                  Submit Dispute
+                </PrimaryButton>
               </div>
               {disputeMsg && <p className="text-xs font-semibold text-emerald-700">{disputeMsg}</p>}
             </BentoCard>
