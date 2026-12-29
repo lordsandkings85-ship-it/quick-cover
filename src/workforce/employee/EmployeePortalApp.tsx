@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   LayoutDashboard, CheckSquare, Users, UserPlus, Calculator, FileText,
   Scale, ShieldCheck, FileCheck2, RefreshCw, FolderOpen, Ticket,
@@ -9,6 +9,7 @@ import { AppState } from '../../lib/store';
 import { PageHeader } from '../../components/PageHeader';
 import { WorkforceLayout, WorkforceNavItem } from '../shared/WorkforceLayout';
 import { TaskPriority, WorkforceTask, isTaskOverdue } from '../types/workforce.types';
+import { employeeApi } from '../services/workforceApi';
 import { Alert, BentoCard, OutlineButton, PrimaryButton } from '../../components/ui';
 
 type EmployeeSection =
@@ -43,24 +44,59 @@ const EMPLOYEE_NAV: WorkforceNavItem<EmployeeSection>[] = [
 
 interface EmployeePortalAppProps {
   state: AppState;
+  accessToken?: string;
   onAdvanceClaim: (id: string) => void;
   onResolveTicket?: (id: string) => void;
 }
 
-export function EmployeePortalApp({ state, onAdvanceClaim, onResolveTicket }: EmployeePortalAppProps) {
+export function EmployeePortalApp({ state, accessToken, onAdvanceClaim, onResolveTicket }: EmployeePortalAppProps) {
   const [section, setSection] = useState<EmployeeSection>('dashboard');
   const [role, setRole] = useState<(typeof EMPLOYEE_ROLES)[number]>('Claims Executive');
   const [search, setSearch] = useState('');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskPriority, setNewTaskPriority] = useState<TaskPriority>('MEDIUM');
-  const [tasks, setTasks] = useState<WorkforceTask[]>([
-    { id: 'TSK-101', title: 'Review pending claim documentation', priority: 'HIGH', status: 'IN_PROGRESS', dueDate: '2026-12-30', assignee: role, comments: ['Assigned via queue.'] },
-    { id: 'TSK-102', title: 'Follow up on expiring policy renewal', priority: 'MEDIUM', status: 'ASSIGNED', dueDate: '2026-12-20', assignee: role, comments: [] },
-  ]);
+  const [apiConnected, setApiConnected] = useState(false);
+  const [apiLoading, setApiLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [tasks, setTasks] = useState<WorkforceTask[]>([]);
   const [announcements, setAnnouncements] = useState([
     { id: 'AN-1', title: 'Authorized insurer checks required', body: 'Do not approve underwriting or settlements without insurer confirmation.', ts: 'Today' },
   ]);
   const [newNote, setNewNote] = useState('');
+
+  const loadEmployeeData = async () => {
+    if (!accessToken) return;
+    setApiLoading(true);
+    setApiError(null);
+    const res = await employeeApi.listTasks(accessToken);
+    if (res.ok && Array.isArray(res.data)) {
+      setApiConnected(true);
+      setTasks(
+        res.data.map((raw) => {
+          const t = raw as Record<string, unknown>;
+          return {
+            id: String(t.id ?? ''),
+            title: String(t.title ?? 'Untitled Task'),
+            priority: (String(t.priority ?? 'MEDIUM') as TaskPriority),
+            status: (String(t.status ?? 'ASSIGNED') as WorkforceTask['status']),
+            dueDate: t.dueDate ? String(t.dueDate).slice(0, 10) : new Date().toISOString().slice(0, 10),
+            assignee: role,
+            comments: [],
+          };
+        }),
+      );
+    } else if (!res.ok) {
+      setApiConnected(false);
+      setApiError(res.error || 'Unable to sync employee tasks from PostgreSQL.');
+    }
+    setApiLoading(false);
+  };
+
+  useEffect(() => {
+    if (accessToken) {
+      void loadEmployeeData();
+    }
+  }, [accessToken]);
 
   const workloadData = useMemo(() => [
     { name: 'Open', count: tasks.filter((t) => t.status === 'OPEN' || t.status === 'ASSIGNED').length },
@@ -69,21 +105,40 @@ export function EmployeePortalApp({ state, onAdvanceClaim, onResolveTicket }: Em
     { name: 'Overdue', count: tasks.filter((t) => isTaskOverdue(t)).length },
   ], [tasks]);
 
-  const handleCreateTask = () => {
-    if (!newTaskTitle.trim()) return;
+  const handleCreateTask = async () => {
+    const title = newTaskTitle.trim();
+    if (!title) return;
+    const dueDate = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+    if (accessToken) {
+      setApiError(null);
+      const res = await employeeApi.createTask(accessToken, { title, priority: newTaskPriority, dueDate });
+      if (res.ok) {
+        setNewTaskTitle('');
+        await loadEmployeeData();
+        return;
+      }
+      setApiError(res.error || 'Failed to persist task.');
+      return;
+    }
     setTasks((prev) => [
-      {
-        id: `TSK-${Math.floor(200 + Math.random() * 799)}`,
-        title: newTaskTitle.trim(),
-        priority: newTaskPriority,
-        status: 'ASSIGNED',
-        dueDate: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
-        assignee: role,
-        comments: [],
-      },
+      { id: `TSK-${Math.floor(200 + Math.random() * 799)}`, title, priority: newTaskPriority, status: 'ASSIGNED', dueDate, assignee: role, comments: [] },
       ...prev,
     ]);
     setNewTaskTitle('');
+  };
+
+  const handleCompleteTask = async (taskId: string) => {
+    if (accessToken) {
+      setApiError(null);
+      const res = await employeeApi.updateTask(accessToken, taskId, { status: 'COMPLETED' });
+      if (res.ok) {
+        await loadEmployeeData();
+        return;
+      }
+      setApiError(res.error || 'Failed to update task.');
+      return;
+    }
+    setTasks((prev) => prev.map((x) => (x.id === taskId ? { ...x, status: 'COMPLETED' } : x)));
   };
 
   return (
@@ -114,9 +169,27 @@ export function EmployeePortalApp({ state, onAdvanceClaim, onResolveTicket }: Em
           </select>
         }
       >
-        <Alert tone="info" title="Authorization boundary">
-          Connected to <code>/api/v1/employee/*</code>. Employees cannot independently approve insurer underwriting decisions or final claim settlements without delegated authority.
+        <Alert tone={apiConnected ? 'success' : 'info'} title="Authorization boundary">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {apiConnected
+                ? 'Synced with PostgreSQL via /api/v1/employee/*. Employees cannot independently approve insurer underwriting decisions or final claim settlements.'
+                : 'Connected to /api/v1/employee/*. Employees cannot independently approve insurer underwriting decisions or final claim settlements without delegated authority.'}
+            </span>
+            {accessToken && (
+              <button
+                type="button"
+                disabled={apiLoading}
+                onClick={() => void loadEmployeeData()}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-3 text-[11px] font-bold text-heading"
+              >
+                <RefreshCw className={`h-3 w-3 ${apiLoading ? 'animate-spin' : ''}`} />
+                {apiLoading ? 'Syncing…' : 'Sync Tasks'}
+              </button>
+            )}
+          </div>
         </Alert>
+        {apiError && <Alert tone="danger">{apiError}</Alert>}
 
         {(section === 'dashboard' || section === 'performance' || section === 'reports') && (
           <div className="space-y-5">
@@ -173,7 +246,7 @@ export function EmployeePortalApp({ state, onAdvanceClaim, onResolveTicket }: Em
                         {overdue ? 'OVERDUE' : t.status}
                       </span>
                       {t.status !== 'COMPLETED' && (
-                        <PrimaryButton size="sm" leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />} onClick={() => setTasks((prev) => prev.map((x) => (x.id === t.id ? { ...x, status: 'COMPLETED' } : x)))}>
+                        <PrimaryButton size="sm" leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />} onClick={() => void handleCompleteTask(t.id)}>
                           Complete
                         </PrimaryButton>
                       )}

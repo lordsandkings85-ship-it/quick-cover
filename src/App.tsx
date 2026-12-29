@@ -410,11 +410,12 @@ export function App() {
 
   if (isSeparateInternalPortal) {
     const portalKind: StaffPortalKind = parsed.route === 'admin' ? 'admin' : 'employee';
+    const activeSession = staffSessions[portalKind] ?? null;
     return (
       <ErrorBoundary>
         <StaffAuthGate
           portal={portalKind}
-          session={staffSessions[portalKind] ?? null}
+          session={activeSession}
           onAuthenticated={handleStaffAuthenticated}
           onSignOut={handleStaffSignOut}
         >
@@ -422,6 +423,7 @@ export function App() {
             {portalKind === 'admin' ? (
               <AdminControlCenter
                 state={state}
+                accessToken={activeSession?.accessToken}
                 onAdvanceClaim={handleAdvanceClaim}
                 onRenewPolicy={handleRenewPolicy}
                 onResolveTicket={handleResolveTicket}
@@ -429,6 +431,7 @@ export function App() {
             ) : (
               <EmployeePortalApp
                 state={state}
+                accessToken={activeSession?.accessToken}
                 onAdvanceClaim={handleAdvanceClaim}
                 onResolveTicket={handleResolveTicket}
               />

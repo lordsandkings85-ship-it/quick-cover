@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ColumnDef } from '@tanstack/react-table';
-import { CheckCircle2, Download, KeyRound, Lock, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, Download, KeyRound, Lock, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { AppState, ClaimItem, PolicyRecord, TicketItem } from '../lib/store';
 import { CATALOG_GROUPS } from '../data/insuranceData';
 import { exportToCsv } from '../lib/security';
@@ -9,6 +9,7 @@ import { DataTable } from '../components/DataTable';
 import { AdminCharts } from '../components/AdminCharts';
 import { AdminLayout } from './layout/AdminLayout';
 import { PermissionGate } from './components/PermissionGate';
+import { adminApi } from './services/adminApi';
 import {
   ADMIN_ROLE_LABELS,
   AdminModuleId,
@@ -20,12 +21,20 @@ import { Alert, BentoCard, OutlineButton, PrimaryButton } from '../components/ui
 
 interface AdminControlCenterProps {
   state: AppState;
+  accessToken?: string;
   onAdvanceClaim: (id: string) => void;
   onRenewPolicy: (id: string) => void;
   onResolveTicket?: (id: string) => void;
 }
 
-const INTEGRATION_HEALTH = [
+interface IntegrationStatusItem {
+  key: string;
+  name: string;
+  mode?: string;
+  configured: boolean;
+}
+
+const DEFAULT_INTEGRATION_HEALTH: IntegrationStatusItem[] = [
   { key: 'postgres', name: 'PostgreSQL Database', mode: 'DATABASE_URL', configured: false },
   { key: 'razorpay', name: 'Razorpay Payments & Webhook', mode: 'HMAC-SHA256 + Dedup', configured: false },
   { key: 'msg91', name: 'MSG91 / Twilio SMS OTP', mode: 'Hashed OTP + Rate Limit', configured: false },
@@ -36,6 +45,7 @@ const INTEGRATION_HEALTH = [
 
 export function AdminControlCenter({
   state,
+  accessToken,
   onAdvanceClaim,
   onRenewPolicy,
   onResolveTicket,
@@ -44,9 +54,12 @@ export function AdminControlCenter({
   const [role, setRole] = useState<AdminRole>('SUPER_ADMIN');
   const [search, setSearch] = useState('');
   const [period, setPeriod] = useState<'7d' | '30d' | '90d' | '12m'>('30d');
-  const [verifiedAgents, setVerifiedAgents] = useState<Record<string, 'VERIFIED' | 'REJECTED'>>({
-    'AGT-1001': 'VERIFIED',
-  });
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [liveMetrics, setLiveMetrics] = useState<Record<string, number> | null>(null);
+  const [liveIntegrations, setLiveIntegrations] = useState<IntegrationStatusItem[] | null>(null);
+  const [liveAuditLogs, setLiveAuditLogs] = useState<{ ts: string; actor: string; role: string; action: string; resource: string }[] | null>(null);
+  const [verifiedAgents, setVerifiedAgents] = useState<Record<string, 'VERIFIED' | 'REJECTED'>>({});
   const [employees, setEmployees] = useState([
     { code: 'EMP-101', name: 'Riya Nair', role: 'Claims Manager', status: 'Active' },
     { code: 'EMP-102', name: 'Arjun Menon', role: 'Underwriter', status: 'Active' },
@@ -61,6 +74,53 @@ export function AdminControlCenter({
     { ts: new Date().toISOString(), actor: 'local-session', role: 'SUPER_ADMIN', action: 'ADMIN_CONTROL_CENTER_OPENED', resource: 'admin' },
   ]);
 
+  const loadLiveAdminData = async () => {
+    if (!accessToken) return;
+    setLiveLoading(true);
+    setLiveError(null);
+    const [dashRes, intRes, auditRes] = await Promise.all([
+      adminApi.getDashboard(accessToken),
+      adminApi.getIntegrations(accessToken),
+      adminApi.getAuditLogs(accessToken, 1, 25),
+    ]);
+
+    if (dashRes.ok && dashRes.data) {
+      const normalized: Record<string, number> = {};
+      for (const [k, v] of Object.entries(dashRes.data)) {
+        if (typeof v === 'number') normalized[k] = v;
+      }
+      setLiveMetrics(normalized);
+    } else if (!dashRes.ok) {
+      setLiveError(dashRes.error || 'Could not load live dashboard metrics from PostgreSQL.');
+    }
+
+    if (intRes.ok && Array.isArray(intRes.data)) {
+      setLiveIntegrations(intRes.data);
+    }
+
+    if (auditRes.ok && Array.isArray(auditRes.data)) {
+      setLiveAuditLogs(
+        auditRes.data.map((row) => {
+          const r = row as Record<string, unknown>;
+          return {
+            ts: String(r.createdAt ?? new Date().toISOString()),
+            actor: String(r.actorId ?? 'system'),
+            role: String(r.actorRole ?? 'STAFF'),
+            action: String(r.action ?? 'EVENT'),
+            resource: String(r.entityType ?? r.resource ?? 'system'),
+          };
+        }),
+      );
+    }
+    setLiveLoading(false);
+  };
+
+  useEffect(() => {
+    if (accessToken) {
+      void loadLiveAdminData();
+    }
+  }, [accessToken]);
+
   const recordAudit = (action: string, resource: string) => {
     setAuditLogs((prev) => [
       { ts: new Date().toISOString(), actor: 'local-admin', role, action, resource },
@@ -69,12 +129,25 @@ export function AdminControlCenter({
   };
 
   const metrics = useMemo(() => {
+    if (liveMetrics) {
+      return {
+        totalCustomers: liveMetrics.totalCustomers ?? 0,
+        activePolicies: liveMetrics.activePolicies ?? 0,
+        expiringPolicies: liveMetrics.pendingRenewals ?? 0,
+        pendingClaims: liveMetrics.pendingClaims ?? 0,
+        totalClaims: liveMetrics.totalClaims ?? 0,
+        openTickets: liveMetrics.pendingProposals ?? 0,
+        premiumTotal: liveMetrics.premiumCollection ?? 0,
+        productsCount: liveMetrics.activeProducts ?? 0,
+        registeredAgents: liveMetrics.registeredAgents ?? 0,
+      };
+    }
     const activePolicies = state.policies.filter((p) => p.status === 'Active').length;
     const expiringPolicies = state.policies.filter((p) => p.status === 'Expiring Soon').length;
     const pendingClaims = state.claims.filter((c) => c.stage < 3).length;
     const premiumTotal = state.policies.reduce((s, p) => s + p.totalPremium, 0);
     return {
-      totalCustomers: Math.max(1, new Set(state.policies.map((p) => p.holderMobile)).size),
+      totalCustomers: new Set(state.policies.map((p) => p.holderMobile)).size,
       activePolicies,
       expiringPolicies,
       pendingClaims,
@@ -82,8 +155,12 @@ export function AdminControlCenter({
       openTickets: state.tickets.filter((t) => t.status !== 'Resolved').length,
       premiumTotal,
       productsCount: CATALOG_GROUPS.reduce((s, g) => s + g.items.length, 0),
+      registeredAgents: 0,
     };
-  }, [state]);
+  }, [liveMetrics, state]);
+
+  const integrationsToShow = liveIntegrations ?? DEFAULT_INTEGRATION_HEALTH;
+  const auditLogsToShow = liveAuditLogs ?? auditLogs;
 
   const filteredPolicies = state.policies.filter((p) =>
     `${p.id} ${p.product} ${p.insuredObject} ${p.category}`.toLowerCase().includes(search.toLowerCase()),
@@ -194,9 +271,27 @@ export function AdminControlCenter({
         search={search}
         onSearchChange={setSearch}
       >
-        <Alert tone="info" title="Security & Data Source Notice">
-          Every endpoint under <code>/api/v1/admin/*</code> enforces server-side RBAC. Integration secrets are never returned to the browser. Previewing roles above demonstrates least-privilege UI gating against active browser workspace state.
+        <Alert tone={liveMetrics ? 'success' : 'info'} title={liveMetrics ? 'Connected to PostgreSQL API' : 'Security & Data Source Notice'}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {liveMetrics
+                ? 'Displaying live database-backed metrics, integration health flags, and audit records from /api/v1/admin/*.'
+                : 'Every endpoint under /api/v1/admin/* enforces server-side RBAC. Integration secrets are never returned to the browser.'}
+            </span>
+            {accessToken && (
+              <button
+                type="button"
+                disabled={liveLoading}
+                onClick={() => void loadLiveAdminData()}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-3 text-[11px] font-bold text-heading"
+              >
+                <RefreshCw className={`h-3 w-3 ${liveLoading ? 'animate-spin' : ''}`} />
+                {liveLoading ? 'Syncing…' : 'Sync Live DB'}
+              </button>
+            )}
+          </div>
         </Alert>
+        {liveError && <Alert tone="danger">{liveError}</Alert>}
 
         {(moduleId === 'dashboard' || moduleId === 'analytics') && (
           <div className="space-y-5">
@@ -217,9 +312,9 @@ export function AdminControlCenter({
                 ['Claims Under Review', metrics.pendingClaims],
                 ['Upcoming Renewals', metrics.expiringPolicies],
                 ['Active Products', metrics.productsCount],
-                ['Registered Agents', 2],
+                ['Registered Agents', metrics.registeredAgents],
                 ['Open Tickets', metrics.openTickets],
-                ['Gross Premium', `₹${metrics.premiumTotal.toLocaleString('en-IN')}`],
+                ['Verified Premium', `₹${metrics.premiumTotal.toLocaleString('en-IN')}`],
               ].map(([label, value]) => (
                 <BentoCard key={String(label)} padding="md">
                   <p className="text-[11px] font-bold uppercase text-muted">{label}</p>
@@ -380,10 +475,19 @@ export function AdminControlCenter({
         {(moduleId === 'insurers' || moduleId === 'integrations') && (
           <PermissionGate role={role} permission="integrations:manage">
             <div className="space-y-3">
-              {INTEGRATION_HEALTH.map((item) => (
+              {integrationsToShow.map((item) => (
                 <BentoCard key={item.key} padding="md" className="flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div><p className="font-bold text-heading">{item.name}</p><p className="text-muted">{item.mode} • Secret keys never exposed to frontend</p></div>
-                  <span className="rounded-full bg-amber-100 px-3 py-1 font-bold text-amber-900">Awaiting Env Keys</span>
+                  <div>
+                    <p className="font-bold text-heading">{item.name}</p>
+                    <p className="text-muted">{item.mode || 'Backend adapter'} • Secret keys never exposed to frontend</p>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 font-bold ${
+                      item.configured ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'
+                    }`}
+                  >
+                    {item.configured ? 'Configured' : 'Awaiting Env Keys'}
+                  </span>
                 </BentoCard>
               ))}
             </div>
@@ -405,12 +509,16 @@ export function AdminControlCenter({
             <BentoCard padding="lg" className="space-y-3">
               <h2 className="font-display text-lg font-extrabold text-heading">Append-Only Audit Trail</h2>
               <ul className="space-y-2 text-xs">
-                {auditLogs.map((a, idx) => (
-                  <li key={`${a.ts}-${idx}`} className="flex flex-wrap justify-between gap-2 rounded-xl border border-border bg-background px-4 py-2.5">
-                    <span className="font-bold text-heading">{a.action}</span>
-                    <span className="text-muted">{a.role} • {a.resource} • {a.ts}</span>
-                  </li>
-                ))}
+                {auditLogsToShow.length === 0 ? (
+                  <li className="rounded-xl border border-border bg-background px-4 py-3 text-muted">No audit events recorded yet.</li>
+                ) : (
+                  auditLogsToShow.map((a, idx) => (
+                    <li key={`${a.ts}-${idx}`} className="flex flex-wrap justify-between gap-2 rounded-xl border border-border bg-background px-4 py-2.5">
+                      <span className="font-bold text-heading">{a.action}</span>
+                      <span className="text-muted">{a.role} • {a.resource} • {a.ts}</span>
+                    </li>
+                  ))
+                )}
               </ul>
             </BentoCard>
           </PermissionGate>
