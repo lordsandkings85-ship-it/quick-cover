@@ -162,6 +162,7 @@ export function MegaMenu({ id, label, groups, active = false, footer, className,
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-current={active ? 'page' : undefined}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={handleTriggerKeyDown}
         className={navPillClass(active, open)}
@@ -192,7 +193,7 @@ export function MegaMenu({ id, label, groups, active = false, footer, className,
                     const inner = (
                       <>
                         {Icon && (
-                          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary-soft text-heading transition-colors group-hover/link:bg-primary">
+                          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary-soft text-brand-deep transition-colors group-hover/link:bg-primary group-hover/link:text-white">
                             <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                           </span>
                         )}
@@ -316,7 +317,7 @@ export function MobileNavigation({
               onNavigate?.();
               primaryAction.onClick();
             }}
-            className="mb-3 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-primary px-4 font-display text-sm font-bold text-navy transition-colors hover:bg-primary-hover"
+            className="mb-3 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-primary px-4 font-display text-sm font-bold text-white transition-colors hover:bg-primary-hover"
           >
             {primaryAction.label}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />

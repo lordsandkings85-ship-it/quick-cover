@@ -87,17 +87,17 @@ export function CssShieldFallback({
   return (
     <div className={`relative flex items-center justify-center ${dim}`} aria-hidden="true">
       {variant === 'rings' && (
-        <span className="absolute inset-[-10px] rounded-full border-2 border-[#FFBB00]/35 border-t-[#FFBB00] animate-spin" />
+        <span className="absolute inset-[-10px] rounded-full border-2 border-[#da6119]/35 border-t-[#da6119] animate-spin" />
       )}
-      <span className="absolute inset-0 rounded-3xl bg-[#FFBB00]/20 blur-xl" />
+      <span className="absolute inset-0 rounded-3xl bg-[#da6119]/20 blur-xl" />
       <div
-        className={`relative ${dim} rounded-3xl bg-gradient-to-br from-[#FFD666] via-[#FFBB00] to-[#B77900] p-[2px] shadow-2xl`}
+        className={`relative ${dim} rounded-3xl bg-gradient-to-br from-[#ee9862] via-[#da6119] to-[#aa5b28] p-[2px] shadow-2xl`}
       >
-        <div className="w-full h-full rounded-[22px] bg-[#0F172A] flex items-center justify-center">
+        <div className="w-full h-full rounded-[22px] bg-[#072b1c] flex items-center justify-center">
           {variant === 'success' ? (
             <ShieldCheck className={`${iconDim} text-emerald-400`} strokeWidth={2} />
           ) : (
-            <Shield className={`${iconDim} text-[#FFBB00]`} strokeWidth={1.8} />
+            <Shield className={`${iconDim} text-[#da6119]`} strokeWidth={1.8} />
           )}
         </div>
       </div>
@@ -107,7 +107,7 @@ export function CssShieldFallback({
 
 export function DashboardSkeleton() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 animate-pulse" aria-label="Preparing your dashboard">
+    <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-10 space-y-6 animate-pulse" aria-label="Preparing your dashboard">
       <div className="h-8 w-64 rounded-xl bg-slate-200" />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((k) => (
@@ -160,11 +160,11 @@ export function GlobalLoader({ active, variant = 'initial', message, progress }:
           transition={{ duration: 0.25 }}
           className={
             isCompact
-              ? 'fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/45 backdrop-blur-xs pointer-events-auto'
-              : 'fixed inset-0 z-[80] flex flex-col items-center justify-center gap-6 bg-[#0F172A] px-6'
+              ? 'fixed inset-0 z-[70] flex items-center justify-center bg-[#17171d]/45 backdrop-blur-xs pointer-events-auto'
+              : 'fixed inset-0 z-[80] flex flex-col items-center justify-center gap-6 bg-[#17171d] px-6'
           }
         >
-          <div className={isCompact ? 'rounded-3xl bg-[#0F172A] border border-slate-800 px-8 py-6 flex flex-col items-center gap-4 shadow-2xl' : 'flex flex-col items-center gap-5'}>
+          <div className={isCompact ? 'rounded-3xl bg-[#17171d] border border-slate-800 px-8 py-6 flex flex-col items-center gap-4 shadow-2xl' : 'flex flex-col items-center gap-5'}>
             <div className={isCompact ? 'w-24 h-24 flex items-center justify-center' : 'w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center'}>
               {allow3D && !sceneFailed ? (
                 <WebGLErrorBoundary fallback={<CssShieldFallback variant={meta.sceneVariant} size={isCompact ? 'sm' : 'lg'} />}>

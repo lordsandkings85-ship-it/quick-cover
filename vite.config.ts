@@ -32,6 +32,7 @@ function manualChunks(id: string) {
   ) {
     return 'vendor-motion'
   }
+  if (path.includes('/gsap/')) return 'vendor-gsap'
   if (path.includes('/@tanstack/')) return 'vendor-tanstack'
   if (path.includes('/lucide-react/')) return 'vendor-icons'
   if (path.includes('/react-hook-form/') || path.includes('/zod/') || path.includes('/@hookform/')) {
@@ -50,6 +51,14 @@ function manualChunks(id: string) {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     // The lazy 3D vendor chunk (three + drei) is intentionally large and is
     // never part of the initial route; keep the warning meaningful for app code.

@@ -10,7 +10,8 @@ interface PermissionGateProps {
 }
 
 /**
- * UI-level permission helper. Always enforce authorization server-side via NestJS Guards.
+ * UI-level RBAC gate. Mirrors backend role policy; real authorization is always
+ * enforced server-side on every `/api/v1/admin/*` endpoint.
  */
 export function PermissionGate({ role, permission, children, fallback }: PermissionGateProps) {
   if (hasAdminPermission(role, permission)) {
@@ -19,11 +20,21 @@ export function PermissionGate({ role, permission, children, fallback }: Permiss
   return fallback !== undefined ? (
     <>{fallback}</>
   ) : (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 flex items-center gap-2">
-      <ShieldAlert className="h-4 w-4 shrink-0" />
-      <span>
-        Your current role view (<strong>{role}</strong>) does not include <code>{permission}</code>. Server-side RBAC blocks unauthorized calls.
-      </span>
+    <div
+      role="status"
+      className="flex items-start gap-3 rounded-2xl border border-primary/35 bg-primary-soft/65 p-4 text-xs text-heading dark:border-primary/40 dark:bg-[#0c3825] dark:text-[#f5f7f4]"
+    >
+      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      <div className="min-w-0 leading-relaxed">
+        <p className="font-bold">Permission boundary enforced</p>
+        <p className="mt-0.5 text-muted">
+          Role view <strong className="text-heading">{role.replace(/_/g, ' ')}</strong> does not include{' '}
+          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-brand-deep dark:bg-[#072b1c] dark:text-primary">
+            {permission}
+          </code>
+          . Protected API requests are rejected server-side.
+        </p>
+      </div>
     </div>
   );
 }

@@ -227,7 +227,7 @@ export function AboutPage({ onNavigate }: { onNavigate: (r: PageRoute) => void }
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="w-full space-y-16 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         {/* Intro / status disclosure */}
         <section aria-labelledby="about-intro-heading" className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div>

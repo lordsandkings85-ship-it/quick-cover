@@ -18,7 +18,7 @@ export const SITE_NAME = 'QuickCover Insurance';
 /** Absolute URL of the default Open Graph / Twitter card image (1200×630 PNG in /public). */
 export const SOCIAL_IMAGE_URL = `${SITE_ORIGIN}/og-cover.png`;
 export const SOCIAL_IMAGE_ALT =
-  'QuickCover Insurance — Protection for Everything That Matters. 7 insurance categories, 14 planning calculators and guided claims support.';
+  'QuickCover Insurance — Life moves fast. Your protection should keep up. 7 insurance categories, 14 planning calculators and guided claims support.';
 
 export interface RouteSeo {
   title: string;
@@ -99,7 +99,7 @@ const ROUTE_META: Record<Exclude<PageRoute, 'insurance'>, RouteMeta> = {
   home: {
     title: 'QuickCover Insurance | Protection for Everything That Matters',
     description:
-      'Explore insurance solutions designed to protect your family, vehicle, health and future — 7 cover types, 14 calculators and claims guidance.',
+      'Explore thoughtfully designed insurance solutions for your health, family, vehicle, travel and business.',
     path: '',
   },
   claims: {

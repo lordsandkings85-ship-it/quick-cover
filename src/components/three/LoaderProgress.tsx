@@ -12,11 +12,11 @@ export function LoaderProgress({ progress }: { progress?: number | null }) {
     >
       {hasRealProgress ? (
         <div
-          className="h-full rounded-full bg-[#FFBB00] transition-all duration-300"
+          className="h-full rounded-full bg-[#da6119] transition-all duration-300"
           style={{ width: `${clamped}%` }}
         />
       ) : (
-        <div className="h-full w-1/3 rounded-full bg-[#FFBB00] animate-[qcSlide_1.2s_ease-in-out_infinite]" />
+        <div className="h-full w-1/3 rounded-full bg-[#da6119] animate-[qcSlide_1.2s_ease-in-out_infinite]" />
       )}
     </div>
   );

@@ -6,7 +6,7 @@ import { quickcoverApi } from '../../lib/apiClient';
 
 interface AuthPageProps {
   mode: 'login' | 'register' | 'verify-otp' | 'forgot-password' | 'recovery';
-  onLoginSuccess: (phone: string) => void;
+  onLoginSuccess: (phone: string, accessToken?: string) => void;
   onNavigateHash: (hash: string) => void;
 }
 
@@ -51,7 +51,7 @@ export function CustomerAuthPage({ mode, onLoginSuccess, onNavigateHash }: AuthP
     }
     const res = await quickcoverApi.verifyOtp(phone.trim() || '9876543210', otp.trim());
     if (res.ok) {
-      onLoginSuccess(phone.trim() || '9876543210');
+      onLoginSuccess(phone.trim() || '9876543210', res.data?.accessToken);
     } else if (res.offline) {
       onLoginSuccess(phone.trim() || '9876543210');
     } else {

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Printer,
   RefreshCw,
@@ -23,6 +23,7 @@ import {
 } from '../../lib/store';
 import { escapeHtml } from '../../lib/security';
 import { CustomerLayout } from '../layout/CustomerLayout';
+import { customerApi } from '../services/customerApi';
 import {
   ClaimStatusBadge,
   CustomerEmptyState,
@@ -33,6 +34,7 @@ import { Alert, BentoCard, OutlineButton, PrimaryButton } from '../../components
 
 interface CustomerPortalAppProps {
   initialSection?: CustomerSection;
+  accessToken?: string;
   user: UserProfile;
   policies: PolicyRecord[];
   claims: ClaimItem[];
@@ -49,6 +51,7 @@ interface CustomerPortalAppProps {
 
 export function CustomerPortalApp({
   initialSection = 'dashboard',
+  accessToken,
   user,
   policies,
   claims,
@@ -87,6 +90,28 @@ export function CustomerPortalApp({
   const [sessions, setSessions] = useState([
     { id: 'current-browser', device: 'Current Browser Session', location: 'Local Workspace', lastActive: 'Active now' },
   ]);
+  const [apiSynced, setApiSynced] = useState(false);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    void (async () => {
+      const [dash, sess] = await Promise.all([
+        customerApi.getDashboard(accessToken),
+        customerApi.listSessions(accessToken),
+      ]);
+      if (dash.ok) setApiSynced(true);
+      if (sess.ok && Array.isArray(sess.data) && sess.data.length > 0) {
+        setSessions(
+          sess.data.map((s) => ({
+            id: s.id,
+            device: s.userAgent || 'Authenticated Device',
+            location: s.ipAddress || 'Verified IP',
+            lastActive: s.createdAt,
+          })),
+        );
+      }
+    })();
+  }, [accessToken]);
 
   const flash = (msg: string) => {
     setNotice(msg);
@@ -147,8 +172,10 @@ export function CustomerPortalApp({
       onSignOut={onSignOut}
     >
       <div className="space-y-6">
-        <Alert tone="info" title="Backend connection status">
-          Portal API endpoints are wired under <code>/api/v1/customer/*</code> with strict JWT &amp; customer-ID isolation. When PostgreSQL is offline locally, this workspace displays your active browser session state.
+        <Alert tone={apiSynced ? 'success' : 'info'} title="Backend connection status">
+          {apiSynced
+            ? 'Authenticated with /api/v1/customer/* via Bearer JWT with strict customer-ID isolation.'
+            : 'Portal API endpoints are wired under /api/v1/customer/* with strict JWT & customer-ID isolation. When PostgreSQL is offline locally, this workspace displays your active browser session state.'}
         </Alert>
 
         {notice && <Alert tone="success">{notice}</Alert>}
@@ -436,7 +463,7 @@ export function CustomerPortalApp({
         )}
 
         {section === 'profile' && (
-          <BentoCard padding="lg" className="space-y-4 max-w-2xl">
+          <BentoCard padding="lg" className="space-y-4">
             <h2 className="font-display text-lg font-extrabold text-heading">Profile &amp; Preferences</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="text-xs font-bold text-heading">Full Name<input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border px-3 text-sm font-normal" /></label>
@@ -451,7 +478,7 @@ export function CustomerPortalApp({
         )}
 
         {section === 'security' && (
-          <div className="space-y-5 max-w-3xl">
+          <div className="space-y-5">
             <BentoCard padding="lg" className="space-y-3">
               <h2 className="font-display text-lg font-extrabold text-heading">Active Sessions</h2>
               {sessions.map((s) => (

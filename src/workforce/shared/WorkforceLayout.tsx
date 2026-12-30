@@ -1,6 +1,8 @@
 import { ReactNode, useState } from 'react';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useUiStore } from '../../lib/uiStore';
+import { DarkModeWipe } from '../../components/motion/MotionPrimitives';
 
 export interface WorkforceNavItem<T extends string> {
   id: T;
@@ -31,7 +33,8 @@ export function WorkforceLayout<T extends string>({
   headerRight,
   children,
 }: WorkforceLayoutProps<T>) {
-  const [dark, setDark] = useState(false);
+  const { theme, toggleTheme } = useUiStore();
+  const dark = theme === 'dark';
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navList = (
@@ -65,12 +68,12 @@ export function WorkforceLayout<T extends string>({
   );
 
   return (
-    <div className={dark ? 'min-h-[80vh] bg-slate-950 text-slate-100' : 'min-h-[80vh] bg-background text-body'}>
-      <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
+    <DarkModeWipe dark={dark} className={dark ? 'min-h-[80svh] bg-[#041910] text-slate-100' : 'min-h-[80svh] bg-background text-body'}>
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-14">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[248px_1fr] lg:items-start">
           <aside
             className={`hidden lg:block sticky top-28 max-h-[82vh] overflow-y-auto rounded-[20px] border p-3.5 space-y-3 ${
-              dark ? 'border-slate-800 bg-slate-900' : 'border-border bg-surface shadow-xs'
+              dark ? 'border-[#17523a] bg-[#072b1c]' : 'border-border bg-surface shadow-xs'
             }`}
           >
             <div className="border-b border-border/60 px-2 pb-2.5">
@@ -85,7 +88,7 @@ export function WorkforceLayout<T extends string>({
           <div className="space-y-5 min-w-0">
             <header
               className={`flex flex-wrap items-center justify-between gap-3 rounded-[20px] border px-4 py-3 sm:px-5 ${
-                dark ? 'border-slate-800 bg-slate-900' : 'border-border bg-surface shadow-xs'
+                dark ? 'border-[#17523a] bg-[#072b1c]' : 'border-border bg-surface shadow-xs'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -105,7 +108,7 @@ export function WorkforceLayout<T extends string>({
                     onChange={(e) => onSearchChange(e.target.value)}
                     placeholder="Search records..."
                     className={`h-10 w-full rounded-full border pl-9 pr-3 text-xs outline-none ${
-                      dark ? 'border-slate-700 bg-slate-800 text-white' : 'border-border bg-background text-heading'
+                      dark ? 'border-[#1c6246] bg-[#041910] text-white' : 'border-border bg-background text-heading'
                     }`}
                   />
                 </div>
@@ -116,7 +119,7 @@ export function WorkforceLayout<T extends string>({
                 <button
                   type="button"
                   aria-label={dark ? 'Light theme' : 'Dark theme'}
-                  onClick={() => setDark((v) => !v)}
+                  onClick={toggleTheme}
                   className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border hover:border-primary"
                 >
                   {dark ? <Sun className="h-4 w-4 text-primary" /> : <Moon className="h-4 w-4" />}
@@ -125,7 +128,7 @@ export function WorkforceLayout<T extends string>({
             </header>
 
             {drawerOpen && (
-              <div className={`max-h-[60vh] overflow-y-auto rounded-[20px] border p-4 lg:hidden ${dark ? 'border-slate-800 bg-slate-900' : 'border-border bg-surface shadow-lg'}`}>
+              <div className={`max-h-[60vh] overflow-y-auto rounded-[20px] border p-4 lg:hidden ${dark ? 'border-[#17523a] bg-[#072b1c]' : 'border-border bg-surface shadow-lg'}`}>
                 {navList}
               </div>
             )}
@@ -134,6 +137,6 @@ export function WorkforceLayout<T extends string>({
           </div>
         </div>
       </div>
-    </div>
+    </DarkModeWipe>
   );
 }

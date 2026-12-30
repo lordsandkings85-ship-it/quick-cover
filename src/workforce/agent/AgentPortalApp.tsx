@@ -18,6 +18,7 @@ import {
   canAgentSellRegulatedProducts,
 } from '../types/workforce.types';
 import { agentApi } from '../services/workforceApi';
+import { DeleteCollapseList, SwipeActionRow } from '../../components/motion/MotionPrimitives';
 import { Alert, BentoCard, OutlineButton, PrimaryButton } from '../../components/ui';
 
 type AgentSection =
@@ -240,19 +241,44 @@ export function AgentPortalApp({ state, accessToken, onNavigate }: AgentPortalAp
               <input type="number" min={500} value={leadEst} onChange={(e) => setLeadEst(Number(e.target.value) || 0)} className="h-10 w-full rounded-xl border border-border px-3 text-xs" />
               <PrimaryButton fullWidth size="sm" onClick={() => void addLead()}>Save Lead</PrimaryButton>
             </BentoCard>
-            <div className="lg:col-span-7 space-y-3">
-              {leads.filter((l) => `${l.fullName} ${l.product}`.toLowerCase().includes(search.toLowerCase())).map((l) => (
-                <BentoCard key={l.id} padding="md" className="flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div><p className="font-bold text-heading">{l.fullName} ({l.id})</p><p className="text-muted">{l.product} • +91 ••••••{l.phone.slice(-4)} • Est. ₹{l.estPremium.toLocaleString('en-IN')}</p></div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold">{l.status}</span>
-                    {l.status !== 'CONVERTED' && (
-                      <button type="button" onClick={() => setLeads((p) => p.map((x) => (x.id === l.id ? { ...x, status: nextLeadStatus(x.status) } : x)))} className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-primary px-2.5 font-bold text-navy">Next <ArrowRight className="h-3 w-3" /></button>
-                    )}
-                    <button type="button" aria-label={`Delete ${l.fullName}`} onClick={() => setLeads((p) => p.filter((x) => x.id !== l.id))} className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted hover:text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
-                  </div>
-                </BentoCard>
-              ))}
+            <div className="lg:col-span-7">
+              <DeleteCollapseList
+                items={leads.filter((l) => `${l.fullName} ${l.product}`.toLowerCase().includes(search.toLowerCase()))}
+                renderItem={(l) => (
+                  <SwipeActionRow onAction={() => setLeads((p) => p.filter((x) => x.id !== l.id))}>
+                    <BentoCard padding="md" className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div>
+                        <p className="font-bold text-heading">
+                          {l.fullName} (<span className="qc-slashed-zero">{l.id}</span>)
+                        </p>
+                        <p className="text-muted">
+                          {l.product} • +91 ••••••{l.phone.slice(-4)} • Est. ₹{l.estPremium.toLocaleString('en-IN')}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold">{l.status}</span>
+                        {l.status !== 'CONVERTED' && (
+                          <button
+                            type="button"
+                            onClick={() => setLeads((p) => p.map((x) => (x.id === l.id ? { ...x, status: nextLeadStatus(x.status) } : x)))}
+                            className="inline-flex h-8 whitespace-nowrap cursor-pointer items-center gap-1 rounded-lg bg-primary px-2.5 font-bold text-white"
+                          >
+                            Next <ArrowRight className="h-3 w-3" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Delete ${l.fullName}`}
+                          onClick={() => setLeads((p) => p.filter((x) => x.id !== l.id))}
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted hover:text-rose-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </BentoCard>
+                  </SwipeActionRow>
+                )}
+              />
             </div>
           </div>
         )}

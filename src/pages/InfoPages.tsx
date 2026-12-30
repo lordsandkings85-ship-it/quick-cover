@@ -256,7 +256,7 @@ export function ContactPage({ onNavigate }: { onNavigate?: (r: PageRoute) => voi
         breadcrumbs={[{ label: 'Home', href: '#/' }, { label: 'Contact' }]}
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-14">
         <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           {/* Contact information + expectations */}
           <div className="space-y-5">
@@ -571,8 +571,8 @@ export function FaqPage({ onNavigate }: { onNavigate?: (r: PageRoute) => void })
         breadcrumbs={[{ label: 'Home', href: '#/' }, { label: 'FAQs' }]}
       />
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        <section aria-label="Frequently asked questions list" className="mx-auto max-w-4xl">
+      <div className="w-full space-y-14 px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-14">
+        <section aria-label="Frequently asked questions list" className="w-full">
           <FAQSection
             items={items}
             searchable
@@ -666,7 +666,7 @@ export function GrievancePage({ onNavigate }: { onNavigate?: (r: PageRoute) => v
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="w-full space-y-16 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         {/* 1. Submission instructions */}
         <section aria-labelledby="grievance-submit-heading" className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
           <div>
@@ -987,7 +987,7 @@ function LegalPage({
         breadcrumbs={[{ label: 'Home', href: '#/' }, { label: title }]}
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-14">
         <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
           <nav aria-label={`${title} sections`} className="bento-card p-4 lg:sticky lg:top-28">
             <p className="text-xs font-bold uppercase tracking-wider text-muted">On this page</p>
@@ -1510,35 +1510,35 @@ export function NotFoundPage({
         className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-primary/15 blur-3xl"
       />
 
-      <div className="relative mx-auto max-w-5xl px-4 py-12 text-center sm:px-6 lg:px-8 lg:py-16">
+      <div className="relative w-full px-4 py-12 text-center sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         <svg
           viewBox="0 0 360 240"
           role="img"
-          aria-label="Illustration of a golden shield displaying 404, with a magnifying glass"
+          aria-label="Illustration of a terracotta and evergreen shield displaying 404, with a magnifying glass"
           className="mx-auto h-auto w-full max-w-sm sm:max-w-md"
         >
           <defs>
             <linearGradient id="qc404shield" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FFD95A" />
-              <stop offset="100%" stopColor="#FFBB00" />
+              <stop offset="0%" stopColor="#ee9862" />
+              <stop offset="100%" stopColor="#da6119" />
             </linearGradient>
             <linearGradient id="qc404navy" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1E293B" />
-              <stop offset="100%" stopColor="#0F172A" />
+              <stop offset="0%" stopColor="#0c3825" />
+              <stop offset="100%" stopColor="#072b1c" />
             </linearGradient>
           </defs>
 
-          <ellipse cx="180" cy="214" rx="118" ry="13" fill="#0F172A" opacity="0.08" />
-          <circle cx="300" cy="50" r="20" fill="#FFBB00" opacity="0.2" />
-          <circle cx="50" cy="170" r="11" fill="#FFBB00" opacity="0.32" />
-          <circle cx="72" cy="54" r="5" fill="#0F172A" opacity="0.12" />
-          <path d="M312 150 l6 12 12 6 -12 6 -6 12 -6 -12 -12 -6 12 -6 z" fill="#FFBB00" opacity="0.65" />
+          <ellipse cx="180" cy="214" rx="118" ry="13" fill="#072b1c" opacity="0.10" />
+          <circle cx="300" cy="50" r="20" fill="#aa5b28" opacity="0.2" />
+          <circle cx="50" cy="170" r="11" fill="#da6119" opacity="0.32" />
+          <circle cx="72" cy="54" r="5" fill="#072b1c" opacity="0.16" />
+          <path d="M312 150 l6 12 12 6 -12 6 -6 12 -6 -12 -12 -6 12 -6 z" fill="#da6119" opacity="0.65" />
 
           <g className="qc-float">
             <path
               d="M180 24 L262 53 V118 C262 166 226 198 180 214 C134 198 98 166 98 118 V53 Z"
               fill="url(#qc404shield)"
-              stroke="#0F172A"
+              stroke="#072b1c"
               strokeWidth="4"
             />
             <path
@@ -1552,16 +1552,16 @@ export function NotFoundPage({
               fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
               fontSize="56"
               fontWeight="800"
-              fill="#FFBB00"
+              fill="#da6119"
             >
               404
             </text>
-            <path d="M148 158 H212" stroke="#FFBB00" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" opacity="0.65" />
+            <path d="M148 158 H212" stroke="#aa5b28" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" opacity="0.7" />
           </g>
 
           <g transform="translate(272 152)">
-            <circle cx="0" cy="0" r="31" fill="#FFFFFF" stroke="#0F172A" strokeWidth="4" />
-            <circle cx="0" cy="0" r="19" fill="#FFF9E6" />
+            <circle cx="0" cy="0" r="31" fill="#FFFFFF" stroke="#072b1c" strokeWidth="4" />
+            <circle cx="0" cy="0" r="19" fill="#fdf2ec" />
             <text
               x="0"
               y="7.5"
@@ -1569,12 +1569,12 @@ export function NotFoundPage({
               fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
               fontSize="22"
               fontWeight="800"
-              fill="#0F172A"
+              fill="#072b1c"
             >
               ?
             </text>
-            <path d="M22 22 L45 45" stroke="#0F172A" strokeWidth="8" strokeLinecap="round" />
-            <path d="M22 22 L45 45" stroke="#FFBB00" strokeWidth="3" strokeLinecap="round" />
+            <path d="M22 22 L45 45" stroke="#072b1c" strokeWidth="8" strokeLinecap="round" />
+            <path d="M22 22 L45 45" stroke="#da6119" strokeWidth="3" strokeLinecap="round" />
           </g>
         </svg>
 

@@ -12,11 +12,12 @@ export interface LocalizedCopy {
 }
 
 const DEFAULT_EN: LocalizedCopy = {
-  heroTitleA: 'Protection for ',
-  heroTitleHighlight: 'Everything That Matters',
-  heroTitleB: '.',
-  heroSubtitle: 'Explore insurance solutions designed to protect your family, vehicle, health and future.',
-  exploreInsurance: 'Explore Insurance',
+  heroTitleA: 'Life moves fast. ',
+  heroTitleHighlight: 'Your protection should keep up.',
+  heroTitleB: '',
+  heroSubtitle:
+    'Explore thoughtfully designed insurance solutions for your health, family, vehicle, travel and business.',
+  exploreInsurance: 'Explore protection',
   calculatePremium: 'Calculate Premium',
   viewPrices: 'View indicative plans',
   quoteStudio: 'Instant Quote Studio',

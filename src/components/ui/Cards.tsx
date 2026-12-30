@@ -243,7 +243,7 @@ export function QuoteCard({
       )}
     >
       {recommended && (
-        <span className="absolute -top-3 left-5 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-navy">
+        <span className="absolute -top-3 left-5 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-white">
           Recommended
         </span>
       )}
@@ -253,7 +253,7 @@ export function QuoteCard({
           <h3 className="mt-0.5 font-display text-lg font-bold text-heading">{planName}</h3>
         </div>
         {selected && (
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-navy" aria-hidden="true">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-hidden="true">
             <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
           </span>
         )}

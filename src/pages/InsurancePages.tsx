@@ -168,7 +168,7 @@ export function InsuranceOverviewPage({ onNavigate }: { onNavigate: (r: PageRout
         </PrimaryButton>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="w-full space-y-16 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         {/* Category grid */}
         <section aria-labelledby="all-insurance-heading">
           <SectionHeading
@@ -990,7 +990,7 @@ export function InsuranceDetailPage({ slug, onNavigate, onSubmitQuote }: Insuran
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="w-full space-y-14 px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-14">
         {/* What it is + highlights */}
         <section aria-labelledby="overview-heading" className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-4">
@@ -1053,7 +1053,7 @@ export function InsuranceDetailPage({ slug, onNavigate, onSubmitQuote }: Insuran
           <div className="grid gap-4 sm:grid-cols-2">
             {extras.benefits.map((benefit) => (
               <BentoCard key={benefit.title} padding="md" className="flex items-start gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-navy">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
                   <BadgeCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span>

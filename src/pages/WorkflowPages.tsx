@@ -316,7 +316,7 @@ export function QuoteResultsPage({ onNavigateHash }: { onNavigateHash: (h: strin
         <OutlineButton onClick={() => onNavigateHash('#/quote')}>Edit Quote Inputs</OutlineButton>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 space-y-6">
         <Alert tone="warning" title="No live insurer offers connected">
           Figures below illustrate decimal premium + tax structure calculations. Live binding offers appear only when authorized insurer API adapters are configured on the NestJS backend.
         </Alert>
@@ -426,7 +426,7 @@ export function ProposalPage({ proposalId, onNavigateHash }: { proposalId: strin
         badge={draft.status.replace(/_/g, ' ')}
         breadcrumbs={[{ label: 'Home', href: '#/' }, { label: 'Quote', href: '#/quote/results' }, { label: proposalId }]}
       />
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-6">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 space-y-6">
         <Alert tone="info" title="A proposal is not a policy">
           Underwriting approval and policy issuance require an authorized insurer decision via <code>POST /api/v1/proposals/:id/submit</code>.
         </Alert>
@@ -489,7 +489,7 @@ export function PaymentPage({ proposalId, onNavigateHash }: { proposalId: string
         badge="Payment Pending"
         breadcrumbs={[{ label: 'Home', href: '#/' }, { label: 'Proposal', href: `#/proposal/${proposalId}` }, { label: 'Payment' }]}
       />
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-6">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 space-y-6">
         <BentoCard padding="lg" className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl font-extrabold text-heading">{proposal?.planName ?? 'Selected Proposal'}</h2>
@@ -563,7 +563,7 @@ export function PolicyDetailPage({ policyId, policies, onNavigateHash }: { polic
           <OutlineButton onClick={() => onNavigateHash('#/renewals')} leftIcon={<RefreshCw className="w-4 h-4" />}>Renewals</OutlineButton>
         </div>
       </PageHero>
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-5">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 space-y-5">
         <BentoCard padding="lg" className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div><p className="text-xs text-muted font-bold uppercase">Sum Insured / IDV</p><p className="font-bold text-heading mt-0.5">{policy.sumInsured}</p></div>
           <div><p className="text-xs text-muted font-bold uppercase">Nominee</p><p className="font-bold text-heading mt-0.5">{policy.nominee}</p></div>
@@ -590,7 +590,7 @@ export function RenewalsPage({ policies, onRenewPolicy, onNavigateHash }: { poli
         badge={`${policies.length} Tracked`}
         breadcrumbs={[{ label: 'Home', href: '#/' }, { label: 'Renewals' }]}
       />
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-6">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 space-y-6">
         {notice && <Alert tone="success">{notice}</Alert>}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           {['30 Days Before', '15 Days Before', '7 Days Before', '1 Day Before'].map((band) => (

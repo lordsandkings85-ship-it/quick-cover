@@ -201,15 +201,15 @@ export function openPrintableDocument(title: string, htmlBody: string) {
 <meta charset="utf-8" />
 <title>${safeTitle}</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 36px; line-height: 1.5; }
-  .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ffbb00; padding-bottom: 16px; margin-bottom: 24px; }
+  body { font-family: system-ui, -apple-system, sans-serif; color: #17171d; margin: 36px; line-height: 1.5; }
+  .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #5655e8; padding-bottom: 16px; margin-bottom: 24px; }
   .brand { font-size: 22px; font-weight: 800; }
-  .badge { background: #fff9e6; border: 1px solid #ffbb00; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .badge { background: #eeeeff; border: 1px solid #5655e8; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
   table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-  th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; font-size: 13px; }
-  th { background: #f8fafc; font-weight: 700; }
-  .total { font-size: 16px; font-weight: 800; background: #fff9e6; }
-  .foot { margin-top: 32px; font-size: 11px; color: #475569; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+  th, td { border: 1px solid #e5e5eb; padding: 10px 12px; text-align: left; font-size: 13px; }
+  th { background: #f7f7f9; font-weight: 700; }
+  .total { font-size: 16px; font-weight: 800; background: #eeeeff; }
+  .foot { margin-top: 32px; font-size: 11px; color: #575763; border-top: 1px solid #e5e5eb; padding-top: 12px; }
   @media print { button { display: none; } }
 </style>
 </head>
@@ -222,7 +222,7 @@ export function openPrintableDocument(title: string, htmlBody: string) {
   <div class="foot">
     Generated locally on ${escapeHtml(new Date().toLocaleString('en-IN'))}. To save as PDF, choose "Save as PDF" in the print dialog.
   </div>
-  <p><button onclick="window.print()" style="margin-top:16px;padding:10px 18px;background:#0f172a;color:#ffbb00;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Print / Save as PDF</button></p>
+  <p><button onclick="window.print()" style="margin-top:16px;padding:10px 18px;background:#5655e8;color:#ffffff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Print / Save as PDF</button></p>
 </body>
 </html>`);
   win.document.close();

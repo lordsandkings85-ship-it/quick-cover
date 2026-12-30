@@ -101,7 +101,7 @@ export function Timeline({ items, className }: TimelineProps) {
               className={cx(
                 'absolute -left-[31px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2',
                 state === 'done' && 'border-success bg-success text-white',
-                state === 'current' && 'border-primary bg-primary text-navy',
+                state === 'current' && 'border-primary bg-primary text-white',
                 state === 'upcoming' && 'border-border bg-surface',
               )}
             >
@@ -300,7 +300,7 @@ export function Tabs({
       className={cx(
         isGrid
           ? 'grid w-full grid-cols-4 gap-2 sm:grid-cols-7'
-          : 'inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-border bg-slate-100 p-1 no-scrollbar',
+          : 'inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-border bg-surface-secondary p-1 no-scrollbar',
         className,
       )}
     >
@@ -324,11 +324,13 @@ export function Tabs({
                     'flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 py-3 text-center text-[11px] font-bold leading-tight transition-colors',
                     active
                       ? 'border-primary bg-primary-soft text-heading shadow-xs'
-                      : 'border-border bg-background text-body hover:border-slate-300 hover:bg-surface hover:text-heading',
+                      : 'border-border bg-background text-body hover:border-primary/40 hover:bg-surface hover:text-heading',
                   )
                 : cx(
-                    'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-colors',
-                    active ? 'bg-surface text-heading shadow-xs' : 'text-body hover:text-heading',
+                    'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-all duration-150',
+                    active
+                      ? 'bg-surface text-heading shadow-xs ring-1 ring-primary/20 dark:bg-primary dark:text-white'
+                      : 'text-body hover:text-heading',
                   ),
             )}
           >

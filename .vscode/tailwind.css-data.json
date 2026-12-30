@@ -1,0 +1,37 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@theme",
+      "description": "Tailwind CSS v4 design token block used to generate utility classes and CSS custom properties."
+    },
+    {
+      "name": "@custom-variant",
+      "description": "Tailwind CSS v4 directive defining a custom selector or media-query variant such as dark mode."
+    },
+    {
+      "name": "@utility",
+      "description": "Tailwind CSS v4 directive registering custom utility classes."
+    },
+    {
+      "name": "@variant",
+      "description": "Tailwind CSS v4 directive applying an existing variant inside custom CSS."
+    },
+    {
+      "name": "@source",
+      "description": "Tailwind CSS v4 directive specifying explicit template paths to scan for utility usage."
+    },
+    {
+      "name": "@plugin",
+      "description": "Tailwind CSS v4 directive loading a JavaScript CSS plugin."
+    },
+    {
+      "name": "@reference",
+      "description": "Tailwind CSS v4 directive referencing an external theme file for scoped component CSS."
+    },
+    {
+      "name": "@apply",
+      "description": "Inline Tailwind utility classes inside custom CSS rules."
+    }
+  ]
+}

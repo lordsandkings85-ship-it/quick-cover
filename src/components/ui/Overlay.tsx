@@ -104,6 +104,7 @@ export interface ModalProps {
   /** Hide the visible title visually while keeping it as the accessible name. */
   hideTitle?: boolean;
   closeOnBackdrop?: boolean;
+  closeLabel?: string;
 }
 
 const MODAL_SIZES: Record<NonNullable<ModalProps['size']>, string> = {
@@ -124,6 +125,7 @@ export function Modal({
   className,
   hideTitle = false,
   closeOnBackdrop = true,
+  closeLabel = 'Close dialog',
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -165,7 +167,7 @@ export function Modal({
           </div>
           <IconButton
             icon={<X className="h-4 w-4" />}
-            aria-label="Close dialog"
+            aria-label={closeLabel}
             variant="ghost"
             onClick={onClose}
             className="shrink-0"

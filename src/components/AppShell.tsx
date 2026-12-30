@@ -22,11 +22,13 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
   Plane,
   RefreshCw,
   Search,
   Shield,
   Stethoscope,
+  Sun,
   Twitter,
   Type,
   UserCircle2,
@@ -35,6 +37,7 @@ import {
 } from 'lucide-react';
 import { LANGUAGES_14, LanguageOption } from '../data/extendedFeatures';
 import { hasLocalizedCopy } from '../lib/translations';
+import { useUiStore } from '../lib/uiStore';
 import { PrimaryButton } from './ui/Button';
 import { MegaMenu, MobileNavigation, navPillClass } from './ui/Navigation';
 import { cx } from './ui/utils';
@@ -205,6 +208,7 @@ export function AppHeader({
   const [largeText, setLargeText] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { theme, toggleTheme } = useUiStore();
   const langRootRef = useRef<HTMLDivElement>(null);
   const a11yRootRef = useRef<HTMLDivElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
@@ -302,7 +306,7 @@ export function AppHeader({
       >
         {/* Utility strip */}
         <div className="border-b border-border/80 bg-background text-xs text-body">
-          <div className="mx-auto flex min-h-11 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-h-11 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-16">
             <div className="hidden items-center gap-3 md:flex">
               <button type="button" onClick={() => go('utilities')} className="inline-flex min-h-11 cursor-pointer items-center font-medium transition-colors hover:text-heading">
                 Free Vehicle Checks
@@ -389,6 +393,22 @@ export function AppHeader({
                 )}
               </div>
 
+              {/* Light / Dark theme toggle with animated View Transition wipe */}
+              <button
+                type="button"
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-pressed={theme === 'dark'}
+                onClick={toggleTheme}
+                className="inline-flex h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap font-semibold transition-colors hover:text-heading"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                )}
+                <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+
               {/* Accessibility controls */}
               <div
                 className="relative"
@@ -458,14 +478,14 @@ export function AppHeader({
         </div>
 
         {/* Main navigation bar — 76px */}
-        <div className="relative mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:gap-3 lg:px-6 xl:px-8">
+        <div className="relative flex h-[76px] w-full items-center justify-between gap-2 px-4 sm:px-6 lg:gap-3 lg:px-10 xl:px-14 2xl:px-16">
           <button
             type="button"
             onClick={() => go('home')}
             className="group flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5"
             aria-label="QuickCover Insurance — Home"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-navy shadow-xs transition-colors group-hover:bg-primary-hover">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-white shadow-xs transition-colors group-hover:bg-primary-hover">
               Q
             </span>
             <span className="flex flex-col text-left leading-none">
@@ -530,7 +550,7 @@ export function AppHeader({
               onClick={onRenewPolicy}
               aria-label="Renew Policy"
               title="Renew Policy"
-              className="hidden h-11 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-body transition-colors hover:bg-primary-soft hover:text-heading lg:inline-flex xl:px-3"
+              className="hidden h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold text-body transition-colors hover:bg-primary-soft hover:text-heading lg:inline-flex xl:px-3"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               <span className="hidden xl:inline">Renew Policy</span>
@@ -543,7 +563,7 @@ export function AppHeader({
               title="Track Claim"
               aria-current={route === 'trackClaim' ? 'page' : undefined}
               className={cx(
-                'hidden h-11 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition-colors lg:inline-flex xl:px-3',
+                'hidden h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-colors lg:inline-flex xl:px-3',
                 route === 'trackClaim'
                   ? 'bg-primary-soft text-heading'
                   : 'text-body hover:bg-primary-soft hover:text-heading',
@@ -650,7 +670,7 @@ const footerLinkClass =
 export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
   return (
     <footer className="mt-auto border-t border-slate-800 bg-navy text-slate-300">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+      <div className="w-full px-4 py-12 sm:px-6 lg:px-10 lg:py-14 xl:px-14 2xl:px-16">
         {/* Brand intro */}
         <div className="flex flex-col gap-4 border-b border-slate-800 pb-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2.5">
@@ -660,7 +680,7 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
               className="inline-flex min-h-11 cursor-pointer items-center gap-2.5"
               aria-label="QuickCover Insurance — Home"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-navy">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-white">
                 Q
               </span>
               <span className="font-display text-lg font-extrabold text-white">

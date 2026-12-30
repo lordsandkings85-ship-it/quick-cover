@@ -125,12 +125,12 @@ export const quickcoverApi = {
   baseUrl: API_BASE,
   healthCheck: () => apiRequest<{ status?: string }>('/health'),
   requestOtp: (phone: string) =>
-    apiRequest<{ sent: boolean; expiresInSeconds: number }>('/auth/request-otp', {
+    apiRequest<{ sent: boolean; expiresInSeconds: number }>('/auth/otp/request', {
       method: 'POST',
       body: JSON.stringify({ phone }),
     }),
   verifyOtp: (phone: string, otp: string) =>
-    apiRequest<{ accessToken: string; refreshToken: string }>('/auth/verify-otp', {
+    apiRequest<{ accessToken: string; refreshToken: string }>('/auth/otp/verify', {
       method: 'POST',
       body: JSON.stringify({ phone, otp }),
     }),

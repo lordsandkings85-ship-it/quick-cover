@@ -9,19 +9,52 @@ export type LoaderVariant =
   | 'success'
   | 'dashboard';
 
+export type ThemeMode = 'light' | 'dark';
+
 export interface ToastItem {
   id: string;
   tone: 'success' | 'info' | 'warning' | 'error';
   message: string;
 }
 
+const THEME_KEY = 'quickcover.theme.v1';
+
+function readInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    return window.localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+function applyThemeToDom(next: ThemeMode) {
+  if (typeof document === 'undefined') return;
+  const run = () => {
+    document.documentElement.classList.toggle('dark', next === 'dark');
+    document.documentElement.style.colorScheme = next;
+  };
+
+  // Use native View Transitions circular wipe when available and reduced-motion is off.
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const docAny = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (!reduced && typeof docAny.startViewTransition === 'function') {
+    docAny.startViewTransition(run);
+  } else {
+    run();
+  }
+}
+
 interface UiState {
+  theme: ThemeMode;
   loaderActive: boolean;
   loaderVariant: LoaderVariant;
   loaderMessage: string | null;
   loaderProgress: number | null;
   intendedRedirect: string | null;
   toasts: ToastItem[];
+  setTheme: (next: ThemeMode) => void;
+  toggleTheme: () => void;
   showLoader: (variant: LoaderVariant, message?: string | null, progress?: number | null) => void;
   hideLoader: () => void;
   setIntendedRedirect: (hash: string | null) => void;
@@ -30,12 +63,33 @@ interface UiState {
 }
 
 export const useUiStore = create<UiState>((set) => ({
+  theme: readInitialTheme(),
   loaderActive: false,
   loaderVariant: 'page',
   loaderMessage: null,
   loaderProgress: null,
   intendedRedirect: null,
   toasts: [],
+  setTheme: (next) => {
+    try {
+      window.localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+    applyThemeToDom(next);
+    set({ theme: next });
+  },
+  toggleTheme: () =>
+    set((s) => {
+      const next: ThemeMode = s.theme === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      applyThemeToDom(next);
+      return { theme: next };
+    }),
   showLoader: (variant, message = null, progress = null) =>
     set({ loaderActive: true, loaderVariant: variant, loaderMessage: message, loaderProgress: progress }),
   hideLoader: () => set({ loaderActive: false, loaderMessage: null, loaderProgress: null }),
@@ -43,9 +97,12 @@ export const useUiStore = create<UiState>((set) => ({
   pushToast: (tone, message) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     set((s) => ({ toasts: [...s.toasts.slice(-3), { id, tone, message }] }));
-    window.setTimeout(() => {
-      set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
-    }, 4200);
+    // Only auto-dismiss non-critical toasts; keep error toasts persistent until user dismisses.
+    if (tone !== 'error') {
+      window.setTimeout(() => {
+        set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
+      }, 4200);
+    }
   },
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));

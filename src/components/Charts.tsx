@@ -29,8 +29,8 @@ export function DonutBreakdownChart({
   secondaryValue,
   centerTop,
   centerMain,
-  primaryColor = '#0f172a',
-  secondaryColor = '#ffbb00',
+  primaryColor = '#072b1c',
+  secondaryColor = '#da6119',
 }: DonutChartProps) {
   const total = Math.max(1, primaryValue + secondaryValue);
   const pRatio = primaryValue / total;
@@ -43,7 +43,7 @@ export function DonutBreakdownChart({
     <div className="flex flex-col items-center gap-5">
       <div className="relative w-44 h-44">
         <svg viewBox="0 0 148 148" className="w-full h-full -rotate-90" role="img" aria-label={`${primaryLabel} vs ${secondaryLabel} breakdown`}>
-          <circle cx="74" cy="74" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="18" />
+          <circle cx="74" cy="74" r={radius} fill="none" stroke="#e5e5eb" strokeWidth="18" />
           <circle
             cx="74"
             cy="74"
@@ -124,18 +124,18 @@ export function GrowthProjectionChart({
         <AreaChart data={data} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="qcGrowthValue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFBB00" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#FFBB00" stopOpacity={0.04} />
+              <stop offset="0%" stopColor="#da6119" stopOpacity={0.45} />
+              <stop offset="100%" stopColor="#da6119" stopOpacity={0.04} />
             </linearGradient>
             <linearGradient id="qcGrowthInvested" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0F172A" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="#0F172A" stopOpacity={0.03} />
+              <stop offset="0%" stopColor="#072b1c" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="#072b1c" stopOpacity={0.03} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} tickLine={false} axisLine={{ stroke: '#E2E8F0' }} minTickGap={16} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#dbe3da" vertical={false} />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#536b5f' }} tickLine={false} axisLine={{ stroke: '#dbe3da' }} minTickGap={16} />
           <YAxis
-            tick={{ fontSize: 11, fill: '#64748B' }}
+            tick={{ fontSize: 11, fill: '#536b5f' }}
             tickLine={false}
             axisLine={false}
             width={64}
@@ -146,11 +146,11 @@ export function GrowthProjectionChart({
               `₹${Math.round(Number(v ?? 0)).toLocaleString('en-IN')}`,
               name === 'value' ? valueLabel : investedLabel,
             ]}
-            labelStyle={{ color: '#0F172A', fontWeight: 700 }}
-            contentStyle={{ borderRadius: 12, border: '1px solid #E2E8F0', fontSize: 12 }}
+            labelStyle={{ color: '#072b1c', fontWeight: 700 }}
+            contentStyle={{ borderRadius: 12, border: '1px solid #dbe3da', fontSize: 12 }}
           />
-          <Area type="monotone" dataKey="invested" stroke="#0F172A" strokeWidth={2} fill="url(#qcGrowthInvested)" />
-          <Area type="monotone" dataKey="value" stroke="#E5A800" strokeWidth={2.5} fill="url(#qcGrowthValue)" />
+          <Area type="monotone" dataKey="invested" stroke="#072b1c" strokeWidth={2} fill="url(#qcGrowthInvested)" />
+          <Area type="monotone" dataKey="value" stroke="#aa5b28" strokeWidth={2.5} fill="url(#qcGrowthValue)" />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -187,10 +187,10 @@ export function SimpleBarChart({
     <div className={`${height} w-full`}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} tickLine={false} axisLine={{ stroke: '#E2E8F0' }} interval={0} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e5eb" vertical={false} />
+          <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#777785' }} tickLine={false} axisLine={{ stroke: '#e5e5eb' }} interval={0} />
           <YAxis
-            tick={{ fontSize: 11, fill: '#64748B' }}
+            tick={{ fontSize: 11, fill: '#777785' }}
             tickLine={false}
             axisLine={false}
             width={64}
@@ -198,12 +198,12 @@ export function SimpleBarChart({
           />
           <Tooltip
             formatter={(v) => [valueFormatter(Number(v ?? 0)), seriesLabel]}
-            labelStyle={{ color: '#0F172A', fontWeight: 700 }}
-            contentStyle={{ borderRadius: 12, border: '1px solid #E2E8F0', fontSize: 12 }}
+            labelStyle={{ color: '#072b1c', fontWeight: 700 }}
+            contentStyle={{ borderRadius: 12, border: '1px solid #dbe3da', fontSize: 12 }}
           />
           <Bar dataKey="value" radius={[8, 8, 0, 0]}>
             {data.map((entry) => (
-              <Cell key={entry.label} fill={entry.highlight === false ? '#CBD5E1' : '#FFBB00'} />
+              <Cell key={entry.label} fill={entry.highlight === false ? '#dbe3da' : '#da6119'} />
             ))}
           </Bar>
         </BarChart>
@@ -267,10 +267,10 @@ export function SettlementTrendChart({ points }: BarTrendChartProps) {
     <div className="space-y-4">
       <div className="flex items-center gap-4 text-xs font-semibold text-slate-600">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-slate-900" /> Motor Settlement %
+          <span className="w-3 h-3 rounded bg-[#072b1c]" /> Motor Settlement %
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-[#ffbb00]" /> Health Settlement %
+          <span className="w-3 h-3 rounded bg-[#da6119]" /> Health Settlement %
         </span>
       </div>
       <div className="grid grid-cols-4 sm:grid-cols-8 gap-3 items-end h-44 pt-4">
@@ -278,12 +278,12 @@ export function SettlementTrendChart({ points }: BarTrendChartProps) {
           <div key={pt.label} className="flex flex-col items-center h-full justify-end gap-2">
             <div className="flex items-end gap-1 h-32 w-full justify-center">
               <div
-                className="w-3 sm:w-3.5 rounded-t-md bg-slate-900 transition-all"
+                className="w-3 sm:w-3.5 rounded-t-md bg-[#072b1c] transition-all"
                 style={{ height: `${Math.max(12, scale(pt.motor))}%` }}
                 title={`${pt.label} Motor: ${pt.motor}%`}
               />
               <div
-                className="w-3 sm:w-3.5 rounded-t-md bg-[#ffbb00] transition-all"
+                className="w-3 sm:w-3.5 rounded-t-md bg-[#da6119] transition-all"
                 style={{ height: `${Math.max(12, scale(pt.health))}%` }}
                 title={`${pt.label} Health: ${pt.health}%`}
               />

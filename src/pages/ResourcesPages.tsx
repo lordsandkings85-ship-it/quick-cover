@@ -150,7 +150,7 @@ export function ResourcesPage({ onNavigate }: { onNavigate: (r: PageRoute) => vo
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="w-full space-y-16 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         {/* Featured */}
         <section aria-labelledby="featured-guides-heading">
           <SectionHeading
@@ -475,7 +475,7 @@ export function GlossaryPage({ onNavigate }: { onNavigate: (r: PageRoute) => voi
         </PrimaryButton>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="w-full space-y-8 px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-14">
         {/* Search + category filters */}
         <section aria-label="Search the glossary" className="space-y-4">
           <TextInput

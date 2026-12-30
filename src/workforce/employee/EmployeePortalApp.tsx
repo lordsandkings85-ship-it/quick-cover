@@ -211,11 +211,11 @@ export function EmployeePortalApp({ state, accessToken, onAdvanceClaim, onResolv
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={workloadData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dbe3da" />
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#FFBB00" radius={[8, 8, 0, 0]} />
+                    <Bar dataKey="count" fill="#da6119" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

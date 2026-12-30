@@ -77,16 +77,16 @@ export interface RevealProps {
   y?: number;
 }
 
-export function Reveal({ children, className, delay = 0, y = 16 }: RevealProps) {
+export function Reveal({ children, className, delay = 0, y = 14 }: RevealProps) {
   const reduced = useReducedMotion();
   if (reduced) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y }}
+      initial={{ opacity: 1, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
@@ -199,7 +199,7 @@ export function Accordion({
                   aria-hidden="true"
                   className={cx(
                     'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors',
-                    isOpen ? 'border-primary bg-primary text-navy' : 'border-border bg-background text-muted',
+                    isOpen ? 'border-primary bg-primary text-white' : 'border-border bg-background text-muted',
                   )}
                 >
                   <ChevronDown className={cx('h-4 w-4 transition-transform duration-200', isOpen && 'rotate-180')} />
@@ -481,7 +481,7 @@ export function ComparisonTable({
                 <span className="block font-display text-sm font-extrabold text-heading">{column.label}</span>
                 {column.sublabel && <span className="mt-0.5 block text-[11px] font-medium text-muted">{column.sublabel}</span>}
                 {column.highlight && (
-                  <span className="mt-1.5 inline-flex rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-navy">
+                  <span className="mt-1.5 inline-flex rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
                     Commonly chosen
                   </span>
                 )}
@@ -707,7 +707,7 @@ export function CTASection({
             <OutlineButton
               size="lg"
               onClick={secondaryAction.onClick}
-              className={dark ? 'border-white/25 bg-transparent text-white hover:border-primary hover:bg-primary hover:text-navy' : undefined}
+              className={dark ? 'border-white/25 bg-transparent text-white hover:border-primary hover:bg-primary hover:text-white' : undefined}
             >
               {secondaryAction.label}
             </OutlineButton>
@@ -775,6 +775,11 @@ export function CookieConsent() {
       /* ignore */
     }
     setVisible(false);
+    // Restore a predictable sequential focus starting point after removing the
+    // focused banner button; otherwise Chromium resumes tabbing from the end.
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLAnchorElement>('a[href="#main"]')?.focus({ preventScroll: true });
+    });
   };
 
   return (

@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageTransition } from './components/three/PageTransition';
 import { DashboardSkeleton, GlobalLoader } from './components/three/GlobalLoader';
 import { ToastContainer } from './components/three/ToastContainer';
+import { ScrollProgressBar } from './components/motion/GsapMotion';
 import { CookieConsent } from './components/ui';
 import { StaffAuthGate, type StaffPortalKind, type StaffSession } from './components/StaffAuthGate';
 import { QuoteRequest } from './lib/types';
@@ -235,6 +236,7 @@ export function App() {
   const [language, setLanguage] = useState<LanguageOption>(LANGUAGES_14[0]);
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [customerToken, setCustomerToken] = useState<string | undefined>(undefined);
   const [staffSessions, setStaffSessions] = useState<Partial<Record<StaffPortalKind, StaffSession>>>({});
   const { loaderActive, loaderVariant, loaderMessage, loaderProgress, showLoader, hideLoader, intendedRedirect, setIntendedRedirect, pushToast } =
     useUiStore();
@@ -378,7 +380,8 @@ export function App() {
     setLoginOpen(true);
   };
 
-  const handleLoginSuccess = (phone: string) => {
+  const handleLoginSuccess = (phone: string, accessToken?: string) => {
+    setCustomerToken(accessToken);
     setState((prev) => ({
       ...prev,
       user: prev.user?.phone === phone ? prev.user : { phone, name: 'Policyholder', email: '', city: 'Bengaluru' },
@@ -458,7 +461,8 @@ export function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-background text-body">
+      <ScrollProgressBar />
+      <div className="min-h-[100svh] flex flex-col bg-background text-body">
         <AppHeader
           route={parsed.route}
           onNavigate={navigate}
@@ -575,6 +579,7 @@ export function App() {
                         ? (parsed.paramId as CustomerSection)
                         : 'dashboard')
                     }
+                    accessToken={customerToken}
                     user={state.user}
                     policies={state.policies}
                     claims={state.claims}
@@ -586,6 +591,7 @@ export function App() {
                     onAddClaim={handleAddClaim}
                     onAddTicket={handleAddTicket}
                     onSignOut={() => {
+                      setCustomerToken(undefined);
                       setState((prev) => ({ ...prev, user: null }));
                       navigate('home');
                     }}
@@ -601,7 +607,7 @@ export function App() {
                       <button
                         type="button"
                         onClick={() => handleOpenLogin(parsed.rawHash)}
-                        className="h-11 px-6 rounded-full bg-[#FFBB00] hover:bg-[#E5A800] text-slate-900 font-bold text-sm cursor-pointer"
+                        className="h-11 px-6 rounded-full bg-[#da6119] hover:bg-[#aa5b28] text-white font-bold text-sm cursor-pointer"
                       >
                         Continue with Mobile OTP
                       </button>

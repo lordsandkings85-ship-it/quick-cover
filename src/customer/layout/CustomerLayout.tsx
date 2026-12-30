@@ -18,6 +18,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { CustomerSection } from '../types';
+import { useUiStore } from '../../lib/uiStore';
 
 export const CUSTOMER_NAV: { id: CustomerSection; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -56,7 +57,8 @@ export function CustomerLayout({
   children,
 }: CustomerLayoutProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const { theme, toggleTheme } = useUiStore();
+  const dark = theme === 'dark';
 
   const navContent = (
     <nav aria-label="Customer portal navigation" className="flex flex-col gap-1">
@@ -85,7 +87,7 @@ export function CustomerLayout({
               <span>{item.label}</span>
             </span>
             {item.id === 'notifications' && unreadCount > 0 && (
-              <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold text-navy">
+              <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold text-white">
                 {unreadCount}
               </span>
             )}
@@ -96,17 +98,17 @@ export function CustomerLayout({
   );
 
   return (
-    <div className={dark ? 'bg-slate-950 text-slate-100 min-h-[75vh]' : 'bg-background text-body min-h-[75vh]'}>
-      <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
+    <div className={dark ? 'bg-[#041910] text-slate-100 min-h-[75vh]' : 'bg-background text-body min-h-[75vh]'}>
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-14">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
           {/* Desktop 260px Sidebar */}
           <aside
             className={`hidden lg:flex flex-col gap-5 rounded-[20px] border p-4 sticky top-28 ${
-              dark ? 'border-slate-800 bg-slate-900' : 'border-border bg-surface shadow-xs'
+              dark ? 'border-[#17523a] bg-[#072b1c]' : 'border-border bg-surface shadow-xs'
             }`}
           >
             <div className="flex items-center gap-2.5 px-1 pb-2 border-b border-border/60">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-display text-sm font-extrabold text-navy">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-display text-sm font-extrabold text-white">
                 Q
               </span>
               <div className="leading-tight">
@@ -130,7 +132,7 @@ export function CustomerLayout({
             {/* 72px Portal Header */}
             <header
               className={`flex min-h-[72px] flex-wrap items-center justify-between gap-3 rounded-[20px] border px-4 py-3 sm:px-6 ${
-                dark ? 'border-slate-800 bg-slate-900' : 'border-border bg-surface shadow-xs'
+                dark ? 'border-[#17523a] bg-[#072b1c]' : 'border-border bg-surface shadow-xs'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -161,14 +163,14 @@ export function CustomerLayout({
                     onChange={(e) => onSearchChange(e.target.value)}
                     placeholder="Search policies, claims..."
                     className={`h-10 w-full rounded-full border pl-9 pr-3 text-xs outline-none ${
-                      dark ? 'border-slate-700 bg-slate-800 text-white' : 'border-border bg-background text-heading'
+                      dark ? 'border-[#1c6246] bg-[#041910] text-white' : 'border-border bg-background text-heading'
                     }`}
                   />
                 </div>
                 <button
                   type="button"
                   aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  onClick={() => setDark((v) => !v)}
+                  onClick={toggleTheme}
                   className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border hover:border-primary"
                 >
                   {dark ? <Sun className="h-4 w-4 text-primary" /> : <Moon className="h-4 w-4" />}
@@ -181,7 +183,7 @@ export function CustomerLayout({
                 >
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-extrabold text-navy">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-extrabold text-white">
                       {unreadCount}
                     </span>
                   )}
@@ -190,7 +192,7 @@ export function CustomerLayout({
             </header>
 
             {drawerOpen && (
-              <div className={`rounded-[20px] border p-4 lg:hidden ${dark ? 'border-slate-800 bg-slate-900' : 'border-border bg-surface shadow-lg'}`}>
+              <div className={`rounded-[20px] border p-4 lg:hidden ${dark ? 'border-[#17523a] bg-[#072b1c]' : 'border-border bg-surface shadow-lg'}`}>
                 {navContent}
               </div>
             )}

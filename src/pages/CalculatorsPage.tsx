@@ -1230,7 +1230,7 @@ function Ded80DCalculator() {
             secondaryValue={result.parentsEligible}
             centerTop="Eligible 80D"
             centerMain={formatInr(result.eligible)}
-            secondaryColor="#0284C7"
+            secondaryColor="#397ec4"
           />
         </ResultCard>
       }
@@ -1309,7 +1309,7 @@ function HraCalculator() {
             secondaryValue={result.taxable}
             centerTop="HRA received"
             centerMain={formatInr(annualHra)}
-            primaryColor="#059669"
+            primaryColor="#159b72"
           />
         </ResultCard>
       }
@@ -2095,7 +2095,7 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="w-full space-y-14 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         {/* Directory */}
         <section aria-labelledby="calculator-directory-heading">
           <SectionHeading

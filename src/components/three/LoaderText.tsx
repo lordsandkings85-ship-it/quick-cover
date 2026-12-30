@@ -2,7 +2,7 @@ export function LoaderText({ message, eyebrow }: { message: string; eyebrow?: st
   return (
     <div className="text-center space-y-1.5">
       {eyebrow && (
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFBB00]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#da6119]">
           {eyebrow}
         </p>
       )}

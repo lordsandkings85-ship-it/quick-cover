@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   timeout: 30000,
+  // Single worker avoids GPU/WebGL contention in the 3D hero and keeps runs deterministic.
+  workers: 1,
   retries: 0,
   use: {
     baseURL: 'http://127.0.0.1:4181',

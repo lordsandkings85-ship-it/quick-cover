@@ -176,23 +176,23 @@ export function StaffAuthGate({
 
   if (!isAuthorizedSession) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-        <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="min-h-[100svh] bg-[#041910] text-slate-100 flex flex-col">
+        <header className="border-b border-[#17523a] bg-[#072b1c]/90 backdrop-blur">
+          <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-14">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-navy">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-white">
                 Q
               </span>
               <div className="leading-tight">
                 <p className="font-display text-sm font-extrabold text-white">
-                  QuickCover <span className="text-primary">{config.title}</span>
+                  QuickCover <span className="text-[#f3a472]">{config.title}</span>
                 </p>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300">
                   {config.eyebrow}
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[10px] font-bold tracking-wider text-slate-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#17523a] bg-[#0c3825] px-3 py-1 text-[10px] font-bold tracking-wider text-slate-200">
               <Lock className="h-3 w-3 text-primary" aria-hidden="true" />
               {config.badge}
             </span>
@@ -200,7 +200,7 @@ export function StaffAuthGate({
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 flex items-center justify-center px-4 py-12 outline-none">
-          <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/90 p-7 sm:p-8 shadow-2xl space-y-6">
+          <div className="w-full max-w-md rounded-3xl border border-[#17523a] bg-[#072b1c]/95 p-7 sm:p-8 shadow-2xl space-y-6">
             <div className="space-y-3">
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary">
                 <PortalIcon className="h-6 w-6" aria-hidden="true" />
@@ -229,7 +229,7 @@ export function StaffAuthGate({
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder={config.placeholder}
-                  className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 text-sm text-white placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="h-12 w-full rounded-xl border border-[#1c6246] bg-[#041910] px-4 text-sm text-white placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
 
@@ -250,7 +250,7 @@ export function StaffAuthGate({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 pl-4 pr-12 text-sm text-white placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="h-12 w-full rounded-xl border border-[#1c6246] bg-[#041910] pl-4 pr-12 text-sm text-white placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
                   <button
                     type="button"
@@ -272,15 +272,15 @@ export function StaffAuthGate({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-navy transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>{submitting ? 'Verifying credentials…' : `Sign in to ${config.title}`}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
 
-            <div className="border-t border-slate-800 pt-4 space-y-2 text-[11px] leading-relaxed text-slate-400">
-              <p className="flex items-center gap-1.5 font-semibold text-slate-300">
+            <div className="border-t border-[#17523a] pt-4 space-y-2 text-[11px] leading-relaxed text-slate-300">
+              <p className="flex items-center gap-1.5 font-semibold text-slate-200">
                 <Lock className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
                 Protected by server-enforced JWT &amp; RBAC
               </p>
@@ -291,7 +291,7 @@ export function StaffAuthGate({
           </div>
         </main>
 
-        <footer className="border-t border-slate-800/80 py-4 text-center text-[11px] text-slate-500">
+        <footer className="border-t border-[#17523a] py-4 text-center text-[11px] text-slate-400">
           QuickCover Internal Operations · Not intended for customer access
         </footer>
       </div>
@@ -302,18 +302,18 @@ export function StaffAuthGate({
   const primaryRole = session.user.roles[0] || session.user.userType;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-body">
-      <header className="sticky top-0 z-40 h-16 border-b border-slate-800 bg-navy text-white shadow-sm">
-        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[100svh] flex flex-col bg-background text-body">
+      <header className="sticky top-0 z-40 h-16 border-b border-[#17523a] bg-navy text-white shadow-sm">
+        <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-14">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary font-display text-base font-extrabold text-navy">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary font-display text-base font-extrabold text-white">
               Q
             </span>
             <div className="min-w-0 leading-tight">
               <p className="truncate font-display text-sm font-extrabold text-white">
                 QuickCover <span className="text-primary">{config.title}</span>
               </p>
-              <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-300">
                 Separate Internal Portal
               </p>
             </div>
@@ -329,7 +329,7 @@ export function StaffAuthGate({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3.5 text-xs font-bold text-slate-100 transition-colors hover:border-primary hover:text-primary"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#17523a] bg-[#0c3825] px-3.5 text-xs font-bold text-slate-100 transition-colors hover:border-primary hover:text-primary"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sign Out</span>

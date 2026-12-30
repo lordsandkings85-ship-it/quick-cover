@@ -168,7 +168,7 @@ export function ClaimsPage({
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="w-full space-y-16 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         {/* 1. Claim type selection */}
         <section aria-labelledby="claim-type-heading">
           <SectionHeading
