@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -14,26 +14,61 @@ const EASE_SMOOTH = [0.22, 1, 0.36, 1] as const;
 /*  1. Text Decode                                                            */
 /* -------------------------------------------------------------------------- */
 const DECODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const PRESERVED_CHARS = new Set([' ', '·', '/', '-', '–', '—', ',', ':', '.', '+', '&', '(', ')', '₹', '%']);
 
-export function TextDecode({ text, className = '' }: { text: string; className?: string }) {
+export function TextDecode({
+  text,
+  className = '',
+  triggerOnView = true,
+}: {
+  text: string;
+  className?: string;
+  triggerOnView?: boolean;
+}) {
   const prefersReduced = useReducedMotion();
+  const hostRef = useRef<HTMLSpanElement>(null);
+  const [inView, setInView] = useState(!triggerOnView);
   const [display, setDisplay] = useState(text);
 
   useEffect(() => {
-    if (prefersReduced) {
+    if (!triggerOnView || prefersReduced) {
+      setInView(true);
+      return;
+    }
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [triggerOnView, prefersReduced]);
+
+  useEffect(() => {
+    if (prefersReduced || !inView) {
       setDisplay(text);
       return;
     }
     let frame = 0;
-    const totalFrames = 10;
+    const totalFrames = 8;
     const timer = window.setInterval(() => {
       frame += 1;
       const revealed = Math.floor((frame / totalFrames) * text.length);
       const next = text
         .split('')
         .map((ch, idx) => {
-          if (ch === ' ' || ch === '·' || idx < revealed) return ch;
-          return DECODE_CHARS[(idx * 7 + frame * 3) % DECODE_CHARS.length];
+          if (PRESERVED_CHARS.has(ch) || idx < revealed) return ch;
+          const glyph = DECODE_CHARS[(idx * 7 + frame * 3) % DECODE_CHARS.length];
+          return ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? glyph.toLowerCase() : glyph;
         })
         .join('');
       setDisplay(next);
@@ -41,11 +76,16 @@ export function TextDecode({ text, className = '' }: { text: string; className?:
         setDisplay(text);
         window.clearInterval(timer);
       }
-    }, 22);
+    }, 20);
     return () => window.clearInterval(timer);
-  }, [text, prefersReduced]);
+  }, [text, inView, prefersReduced]);
 
-  return <span className={`qc-slashed-zero ${className}`}>{display}</span>;
+  return (
+    <span ref={hostRef} className={`qc-slashed-zero inline-block ${className}`}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{display}</span>
+    </span>
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -359,7 +399,7 @@ export function CarouselDepth<T extends { id: string }>({
               aria-label={`Show slide ${idx + 1}`}
               aria-current={idx === index ? 'true' : undefined}
               onClick={() => setIndex(idx)}
-              className={`h-2 cursor-pointer rounded-full transition-all ${
+              className={`h-2 cursor-pointer rounded-full transition-[width,background-color] duration-150 ${
                 idx === index ? 'w-6 bg-primary' : 'w-2 bg-border hover:bg-primary/70'
               }`}
             />

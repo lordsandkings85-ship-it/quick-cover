@@ -284,7 +284,7 @@ export function BmiGauge({ bmi, category }: BmiGaugeProps) {
           <div className="w-[18%] bg-amber-500" title="Overweight (25–29.9)" />
           <div className="flex-1 bg-rose-600" title="Obese (30+)" />
           <div
-            className="absolute top-1/2 h-6 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded border-2 border-white bg-[#072b1c] shadow"
+            className="absolute top-1/2 h-6 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded border-2 border-white bg-[#072b1c]"
             style={{ left: `${pct}%` }}
             aria-hidden="true"
           />
@@ -325,12 +325,12 @@ export function SettlementTrendChart({ points }: BarTrendChartProps) {
           <div key={pt.label} className="flex h-full flex-col items-center justify-end gap-2">
             <div className="flex h-32 w-full items-end justify-center gap-1">
               <div
-                className="w-3 rounded-t-md bg-[#072b1c] transition-all sm:w-3.5 dark:bg-emerald-500"
+                className="w-3 rounded-t-md bg-[#072b1c] transition-[height,background-color] duration-200 sm:w-3.5 dark:bg-emerald-500"
                 style={{ height: `${Math.max(12, scale(pt.motor))}%` }}
                 title={`${pt.label} Motor: ${pt.motor}%`}
               />
               <div
-                className="w-3 rounded-t-md bg-[#da6119] transition-all sm:w-3.5"
+                className="w-3 rounded-t-md bg-[#da6119] transition-[height,background-color] duration-200 sm:w-3.5"
                 style={{ height: `${Math.max(12, scale(pt.health))}%` }}
                 title={`${pt.label} Health: ${pt.health}%`}
               />

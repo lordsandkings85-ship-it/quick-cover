@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ArrowRight,
   CheckCircle2,
-  Clock,
   FileText,
   HelpCircle,
   Lock,
@@ -13,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { PageHero } from '../components/PageHeader';
+import StatusMark from '../components/react-bits/StatusMark';
 import {
   Alert,
   BentoCard,
@@ -347,7 +347,20 @@ export function ClaimTrackPage({ onNavigate }: { onNavigate: (r: PageRoute) => v
                         STATUS_TONE[claim.status] ?? 'border-border bg-background text-heading'
                       }`}
                     >
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <StatusMark
+                        status={
+                          claim.status === 'settled' || claim.status === 'approved'
+                            ? 'done'
+                            : claim.status === 'rejected'
+                              ? 'failed'
+                              : 'running'
+                        }
+                        size={15}
+                        doneColor="#059669"
+                        errorColor="#dc2626"
+                        color="#da6119"
+                        strokeWidth={2}
+                      />
                       {claim.statusLabel}
                     </span>
                   </div>

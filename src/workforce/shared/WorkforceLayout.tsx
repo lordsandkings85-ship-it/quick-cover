@@ -2,7 +2,7 @@ import { ReactNode, useState } from 'react';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useUiStore } from '../../lib/uiStore';
-import { DarkModeWipe } from '../../components/motion/MotionPrimitives';
+import { DarkModeWipe, TextDecode } from '../../components/motion/MotionPrimitives';
 
 export interface WorkforceNavItem<T extends string> {
   id: T;
@@ -51,12 +51,12 @@ export function WorkforceLayout<T extends string>({
               onSelect(item.id);
               setDrawerOpen(false);
             }}
-            className={`flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-xs font-bold transition-colors ${
+            className={`flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
               isActive
-                ? 'bg-navy text-primary shadow-xs'
+                ? 'bg-navy text-[#f29a63]'
                 : dark
-                  ? 'text-slate-300 hover:bg-slate-800'
-                  : 'text-body hover:bg-slate-100'
+                  ? 'text-[#c6d6cd] hover:bg-[#0c3825] hover:text-white'
+                  : 'text-body hover:bg-surface-secondary hover:text-heading'
             }`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function WorkforceLayout<T extends string>({
   );
 
   return (
-    <DarkModeWipe dark={dark} className={dark ? 'min-h-[80svh] bg-[#041910] text-slate-100' : 'min-h-[80svh] bg-background text-body'}>
+    <DarkModeWipe dark={dark} className={dark ? 'min-h-[80svh] bg-[#041910] text-[#e4ede8]' : 'min-h-[80svh] bg-background text-body'}>
       <div className="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-14">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[248px_1fr] lg:items-start">
           <aside
@@ -79,7 +79,7 @@ export function WorkforceLayout<T extends string>({
             <div className="border-b border-border/60 px-2 pb-2.5">
               <p className={`font-display text-sm font-extrabold ${dark ? 'text-white' : 'text-heading'}`}>{brandLabel}</p>
               <span className="mt-1 inline-block rounded-full bg-primary-soft border border-primary/60 px-2 py-0.5 text-[10px] font-bold text-heading">
-                {badgeLabel}
+                <TextDecode text={badgeLabel} triggerOnView={false} />
               </span>
             </div>
             {navList}

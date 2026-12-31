@@ -37,7 +37,8 @@ import {
   X,
 } from 'lucide-react';
 import { ADMIN_ROLE_LABELS, AdminModuleId, AdminRole } from '../types/admin.types';
-import { DarkModeWipe } from '../../components/motion/MotionPrimitives';
+import { DarkModeWipe, TextDecode } from '../../components/motion/MotionPrimitives';
+import StatusMark from '../../components/react-bits/StatusMark';
 import { Drawer } from '../../components/ui';
 
 export interface AdminNavItem {
@@ -185,9 +186,9 @@ export function AdminLayout({
                       onSelectModule(item.id);
                       closeDrawer?.();
                     }}
-                    className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    className={`flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       isActive
-                        ? 'bg-primary text-white shadow-[0_10px_24px_-12px_rgba(218,97,25,0.7)]'
+                        ? 'bg-primary text-white'
                         : dark
                           ? 'text-body hover:bg-[#0c3825] hover:text-heading'
                           : 'text-body hover:bg-primary-soft/65 hover:text-heading'
@@ -230,25 +231,31 @@ export function AdminLayout({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:items-start">
           {/* Desktop Left Rail */}
           <aside
-            className={`no-scrollbar hidden lg:block sticky top-20 max-h-[82vh] overflow-y-auto rounded-[24px] border p-4 ${
+            className={`no-scrollbar hidden lg:block sticky top-20 max-h-[82vh] overflow-y-auto rounded-2xl border p-4 ${
               dark
-                ? 'border-[#17523a] bg-[#072b1c] shadow-lg'
-                : 'border-border bg-surface shadow-[0_14px_34px_-24px_rgba(7,43,28,0.18)]'
+                ? 'border-[#17523a] bg-[#072b1c]'
+                : 'border-border bg-surface shadow-[var(--shadow-card)]'
             }`}
           >
             <div className="mb-4 flex items-center justify-between border-b border-border/80 pb-3.5">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-brand-deep dark:text-primary">
-                  Control Center
+                <p className="font-mono text-[11px] font-medium text-brand-deep dark:text-[#f29a63]">
+                  <TextDecode text="Control Center" triggerOnView={false} />
                 </p>
-                <p className="font-display text-sm font-extrabold text-heading">32 Operational Modules</p>
+                <p className="font-display text-sm font-semibold text-heading">32 Operational Modules</p>
               </div>
               <span
-                className={`inline-flex h-2.5 w-2.5 rounded-full ${
-                  dbConnected ? 'bg-success shadow-[0_0_0_4px_rgba(5,150,105,0.2)]' : 'bg-warning'
-                }`}
                 title={dbConnected ? 'PostgreSQL connected' : 'Local preview dataset active'}
-              />
+                className="inline-flex items-center"
+              >
+                <StatusMark
+                  status={dbConnected ? 'done' : 'running'}
+                  size={18}
+                  doneColor="#059669"
+                  color="#da6119"
+                  strokeWidth={2}
+                />
+              </span>
             </div>
             {renderNavList()}
           </aside>
@@ -273,7 +280,9 @@ export function AdminLayout({
                         <Menu className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                         <span>Modules</span>
                       </button>
-                      <span className="text-brand-deep dark:text-primary">QuickCover Admin</span>
+                      <span className="text-brand-deep dark:text-primary">
+                        <TextDecode text="QuickCover Admin" triggerOnView={false} />
+                      </span>
                       <span aria-hidden="true">/</span>
                       <span>{currentNav.group}</span>
                       <span
@@ -296,7 +305,7 @@ export function AdminLayout({
                         Admin management console
                       </h1>
                       <span className="text-xs font-bold text-primary">
-                        · {currentNav.label}
+                        · <TextDecode key={activeModule} text={currentNav.label} triggerOnView={false} />
                       </span>
                     </div>
                     {currentNav.description && (

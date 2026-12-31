@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:4000/api/v1';
+const API_BASE = (
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim() || '/api/v1'
+).replace(/\/+$/, '');
 
 export interface ApiResult<T> {
   ok: boolean;
@@ -36,8 +38,19 @@ export async function apiRequest<T>(
         ...(headers ?? {}),
       },
     });
+    const contentType = res.headers?.get?.('content-type') || '';
+    const isJson = contentType.includes('application/json');
     const json = await res.json().catch(() => null);
     if (!res.ok) {
+      // Static preview or Vite proxy with offline local backend returns non-JSON 404/5xx
+      if (json === null && !isJson && (res.status === 404 || res.status >= 500)) {
+        return {
+          ok: false,
+          offline: true,
+          status: res.status,
+          error: 'Backend API is not reachable. Operating on local browser state.',
+        };
+      }
       const errObj = json && typeof json === 'object' ? ((json as Record<string, unknown>).error as Record<string, unknown> | undefined) : undefined;
       const retryAfterSeconds =
         typeof errObj?.retryAfterSeconds === 'number' ? errObj.retryAfterSeconds : undefined;

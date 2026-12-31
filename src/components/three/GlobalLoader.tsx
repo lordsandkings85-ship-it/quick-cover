@@ -108,16 +108,16 @@ export function CssShieldFallback({
 export function DashboardSkeleton() {
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 py-10 space-y-6 animate-pulse" aria-label="Preparing your dashboard">
-      <div className="h-8 w-64 rounded-xl bg-slate-200" />
+      <div className="h-8 w-64 rounded-xl bg-border" />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((k) => (
-          <div key={k} className="h-28 rounded-3xl bg-white border border-slate-200 p-5 space-y-3">
-            <div className="h-3 w-20 rounded bg-slate-200" />
-            <div className="h-7 w-28 rounded bg-slate-200" />
+          <div key={k} className="h-28 rounded-2xl bg-surface border border-border p-5 space-y-3">
+            <div className="h-3 w-20 rounded bg-border" />
+            <div className="h-7 w-28 rounded bg-border" />
           </div>
         ))}
       </div>
-      <div className="h-72 rounded-3xl bg-white border border-slate-200" />
+      <div className="h-72 rounded-2xl bg-surface border border-border" />
     </div>
   );
 }
@@ -160,11 +160,11 @@ export function GlobalLoader({ active, variant = 'initial', message, progress }:
           transition={{ duration: 0.25 }}
           className={
             isCompact
-              ? 'fixed inset-0 z-[70] flex items-center justify-center bg-[#17171d]/45 backdrop-blur-xs pointer-events-auto'
-              : 'fixed inset-0 z-[80] flex flex-col items-center justify-center gap-6 bg-[#17171d] px-6'
+              ? 'fixed inset-0 z-[70] flex items-center justify-center bg-[#041910]/55 pointer-events-auto'
+              : 'fixed inset-0 z-[80] flex flex-col items-center justify-center gap-6 bg-[#041910] px-6'
           }
         >
-          <div className={isCompact ? 'rounded-3xl bg-[#17171d] border border-slate-800 px-8 py-6 flex flex-col items-center gap-4 shadow-2xl' : 'flex flex-col items-center gap-5'}>
+          <div className={isCompact ? 'rounded-2xl bg-[#072b1c] border border-[#17523a] px-8 py-6 flex flex-col items-center gap-4 shadow-[var(--shadow-card)]' : 'flex flex-col items-center gap-5'}>
             <div className={isCompact ? 'w-24 h-24 flex items-center justify-center' : 'w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center'}>
               {allow3D && !sceneFailed ? (
                 <WebGLErrorBoundary fallback={<CssShieldFallback variant={meta.sceneVariant} size={isCompact ? 'sm' : 'lg'} />}>

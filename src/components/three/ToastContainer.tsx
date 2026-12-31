@@ -3,10 +3,10 @@ import { CheckCircle2, Info, AlertTriangle, XCircle, X } from 'lucide-react';
 import { useUiStore } from '../../lib/uiStore';
 
 const TONE_STYLES = {
-  success: 'bg-emerald-950 border-emerald-700 text-emerald-50 shadow-[var(--shadow-success)]',
-  info: 'bg-slate-900 border-slate-700 text-white shadow-[var(--shadow-navy)]',
-  warning: 'bg-[#2E2D9B] border-[#8C8BF5] text-white shadow-[var(--shadow-primary)]',
-  error: 'bg-rose-950 border-rose-700 text-rose-50 shadow-[var(--shadow-danger)]',
+  success: 'bg-[#072b1c] border-[#17523a] text-[#e4ede8] shadow-[var(--shadow-card)]',
+  info: 'bg-[#072b1c] border-[#1c6246] text-white shadow-[var(--shadow-card)]',
+  warning: 'bg-[#3d200a] border-[#aa5b28] text-[#fdf2ec] shadow-[var(--shadow-card)]',
+  error: 'bg-[#451314] border-[#dc2626] text-[#fef2f2] shadow-[var(--shadow-card)]',
 };
 
 const TONE_ICONS = {

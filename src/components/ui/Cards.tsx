@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReviewItem } from '../../data/insuranceData';
 import { cx } from './utils';
 import { OutlineButton, PrimaryButton } from './Button';
+import { TextDecode } from '../motion/MotionPrimitives';
 
 /* -------------------------------------------------------------------------- */
 /*  BentoCard                                                                 */
@@ -164,12 +165,12 @@ export function ReviewCard({ review, expanded = false, onToggleExpand, className
             {Array.from({ length: 5 }).map((_, i) => (
               <Star
                 key={i}
-                className={cx('h-4 w-4', i < review.rating ? 'fill-primary text-primary' : 'text-slate-200')}
+                className={cx('h-4 w-4', i < review.rating ? 'fill-primary text-primary' : 'text-border')}
                 aria-hidden="true"
               />
             ))}
           </span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-body">
+          <span className="rounded-lg bg-surface-secondary px-2.5 py-0.5 text-xs font-medium text-body">
             {review.category}
           </span>
         </div>
@@ -322,7 +323,9 @@ export function SectionHeading({ id, eyebrow, title, description, align = 'left'
     >
       <div className={cx('max-w-2xl', align === 'center' && 'mx-auto')}>
         {eyebrow && (
-          <p className="type-overline mb-1.5 text-brand-deep dark:text-primary">{eyebrow}</p>
+          <p className="type-overline mb-1.5 text-brand-deep dark:text-primary">
+            <TextDecode text={eyebrow} />
+          </p>
         )}
         <h2 id={id} className="type-section-title">
           {title}

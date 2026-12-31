@@ -10,7 +10,7 @@ import { cx } from './utils';
 export type BadgeTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-body border-slate-200',
+  neutral: 'bg-surface-secondary text-body border-border',
   brand: 'bg-primary-soft text-brand-deep border-primary/40',
   success: 'bg-success/10 text-success-text border-success/25',
   warning: 'bg-warning/10 text-warning-text border-warning/25',
@@ -164,7 +164,7 @@ export function ProgressBar({ value, max = 100, label, showValue = false, tone =
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuenow={Math.min(max, Math.max(0, value))}
-        className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+        className="h-2 w-full overflow-hidden rounded-full bg-surface-secondary"
       >
         <div className={cx('h-full rounded-full transition-[width] duration-300', PROGRESS_TONES[tone])} style={{ width: `${pct}%` }} />
       </div>
@@ -327,7 +327,7 @@ export function Tabs({
                       : 'border-border bg-background text-body hover:border-primary/40 hover:bg-surface hover:text-heading',
                   )
                 : cx(
-                    'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition-all duration-150',
+                    'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-[color,background-color] duration-150',
                     active
                       ? 'bg-surface text-heading shadow-xs ring-1 ring-primary/20 dark:bg-primary dark:text-white'
                       : 'text-body hover:text-heading',

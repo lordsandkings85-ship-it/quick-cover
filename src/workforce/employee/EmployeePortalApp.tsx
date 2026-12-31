@@ -242,7 +242,7 @@ export function EmployeePortalApp({ state, accessToken, onAdvanceClaim, onResolv
                       <p className="text-muted">Priority: {t.priority} • Due: {t.dueDate} {overdue ? '• OVERDUE' : ''}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`rounded-full px-2.5 py-0.5 font-bold ${overdue ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-heading'}`}>
+                      <span className={`rounded-lg px-2.5 py-0.5 font-semibold ${overdue ? 'bg-danger/10 text-danger-text' : 'bg-surface-secondary text-heading'}`}>
                         {overdue ? 'OVERDUE' : t.status}
                       </span>
                       {t.status !== 'COMPLETED' && (

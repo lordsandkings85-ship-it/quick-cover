@@ -1,6 +1,7 @@
-import { MouseEvent, ReactNode, RefObject, useEffect, useRef } from 'react';
+import { type CSSProperties, MouseEvent, ReactNode, RefObject, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import ReactBitsSpotlightCard from '../react-bits/SpotlightCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,7 +50,7 @@ export function ScrollProgressBar() {
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[2px] bg-transparent">
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-primary shadow-[0_0_12px_rgba(218,97,25,0.72)]"
+        className="h-full w-full origin-left bg-primary"
         style={{ transform: 'scaleX(0)' }}
       />
     </div>
@@ -102,7 +103,8 @@ export function MagneticWrap({
 }
 
 /**
- * Monochrome card wrapper with single-accent (#da6119) cursor spotlight micro-interaction.
+ * Monochrome card wrapper powered by React Bits SpotlightCard with
+ * Heritage Evergreen surface harmony and copper (#da6119) edge lighting.
  */
 export function SpotlightCard({
   children,
@@ -113,19 +115,27 @@ export function SpotlightCard({
   dark?: boolean;
   className?: string;
 }) {
-  const onMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  };
-
   return (
-    <div
-      onMouseMove={onMove}
-      className={`qc-spotlight relative overflow-hidden ${dark ? 'qc-spotlight-dark' : 'qc-spotlight-light'} ${className}`}
+    <ReactBitsSpotlightCard
+      theme={dark ? 'dark' : 'light'}
+      spotlightColor="#da6119"
+      intensity={dark ? 0.16 : 0.34}
+      borderGlow={0.6}
+      proximity={72}
+      smoothing={0.28}
+      flare={false}
+      grain={0}
+      style={
+        {
+          '--spotlight-card-surface': 'transparent',
+          '--spotlight-card-border': 'transparent',
+          '--spotlight-card-shadow': 'none',
+        } as CSSProperties
+      }
+      className={className}
     >
       {children}
-    </div>
+    </ReactBitsSpotlightCard>
   );
 }
 
@@ -160,36 +170,7 @@ export function useHomeGsapChoreography(rootRef: RefObject<HTMLElement | null>) 
         );
       }
 
-      // 2. Scroll-linked hero parallax (gentle depth shift leaving above-the-fold)
-      const heroCopy = root.querySelector('.gsap-hero-copy');
-      const heroStage = root.querySelector('.gsap-hero-stage');
-      if (heroCopy) {
-        gsap.to(heroCopy, {
-          y: -36,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#hero-section',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
-        });
-      }
-      if (heroStage) {
-        gsap.to(heroStage, {
-          y: 42,
-          scale: 0.96,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#hero-section',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
-        });
-      }
-
-      // 3. Scroll-linked timeline progress line drawing across steps 01 -> 05
+      // 2. Scroll-linked timeline progress line drawing across steps 01 -> 05
       const timelineFill = root.querySelector('.gsap-timeline-fill');
       if (timelineFill) {
         gsap.fromTo(
@@ -257,50 +238,10 @@ export function useHomeGsapChoreography(rootRef: RefObject<HTMLElement | null>) 
 }
 
 /**
- * Scroll-linked hero parallax shared by every inner PageHeader route.
+ * Lightweight page hero hook kept stable for callers; foreground text stays static during scroll.
  */
-export function usePageHeroParallax(heroRef: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    if (reduced) return;
-
-    const ctx = gsap.context(() => {
-      const aura = hero.querySelector('.gsap-hero-aura');
-      const copy = hero.querySelector('.gsap-hero-copy-block');
-
-      if (aura) {
-        gsap.to(aura, {
-          yPercent: 22,
-          xPercent: -8,
-          scale: 1.1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: hero,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.5,
-          },
-        });
-      }
-
-      if (copy) {
-        gsap.to(copy, {
-          y: -18,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: hero,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.5,
-          },
-        });
-      }
-    }, hero);
-
-    return () => ctx.revert();
-  }, [heroRef]);
+export function usePageHeroParallax(_heroRef: RefObject<HTMLElement | null>) {
+  // Intentionally static: keeps headline and navigation anchored without scroll drift.
 }
 
 /**

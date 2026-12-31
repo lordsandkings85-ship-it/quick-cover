@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { CustomerSection } from '../types';
 import { useUiStore } from '../../lib/uiStore';
+import { TextDecode } from '../../components/motion/MotionPrimitives';
+import { QuickCoverLogo } from '../../components/QuickCoverLogo';
 
 export const CUSTOMER_NAV: { id: CustomerSection; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -74,12 +76,12 @@ export function CustomerLayout({
               onSelect(item.id);
               setDrawerOpen(false);
             }}
-            className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3.5 text-xs font-bold transition-colors ${
+            className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
               isActive
-                ? 'bg-navy text-primary shadow-xs'
+                ? 'bg-navy text-[#f29a63]'
                 : dark
-                  ? 'text-slate-300 hover:bg-slate-800'
-                  : 'text-body hover:bg-slate-100'
+                  ? 'text-[#c6d6cd] hover:bg-[#0c3825] hover:text-white'
+                  : 'text-body hover:bg-surface-secondary hover:text-heading'
             }`}
           >
             <span className="inline-flex items-center gap-2.5">
@@ -98,7 +100,7 @@ export function CustomerLayout({
   );
 
   return (
-    <div className={dark ? 'bg-[#041910] text-slate-100 min-h-[75vh]' : 'bg-background text-body min-h-[75vh]'}>
+    <div className={dark ? 'bg-[#041910] text-[#e4ede8] min-h-[75vh]' : 'bg-background text-body min-h-[75vh]'}>
       <div className="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-14">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
           {/* Desktop 260px Sidebar */}
@@ -108,9 +110,7 @@ export function CustomerLayout({
             }`}
           >
             <div className="flex items-center gap-2.5 px-1 pb-2 border-b border-border/60">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-display text-sm font-extrabold text-white">
-                Q
-              </span>
+              <QuickCoverLogo size="sm" />
               <div className="leading-tight">
                 <p className={`font-display text-sm font-extrabold ${dark ? 'text-white' : 'text-heading'}`}>Customer Portal</p>
                 <p className="text-[10px] text-muted">+91 {userPhone}</p>
@@ -146,7 +146,11 @@ export function CustomerLayout({
                 </button>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                    Customer Portal / {CUSTOMER_NAV.find((n) => n.id === active)?.label}
+                    <TextDecode
+                      key={active}
+                      text={`Customer Portal / ${CUSTOMER_NAV.find((n) => n.id === active)?.label ?? 'Overview'}`}
+                      triggerOnView={false}
+                    />
                   </p>
                   <p className={`font-display text-base font-extrabold truncate ${dark ? 'text-white' : 'text-heading'}`}>
                     Hello, {userName}

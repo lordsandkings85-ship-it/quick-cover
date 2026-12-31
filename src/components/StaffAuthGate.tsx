@@ -1,6 +1,8 @@
 import { FormEvent, ReactNode, useState } from 'react';
 import { Briefcase, Eye, EyeOff, Lock, LogOut, ShieldCheck, UserCheck, ArrowRight } from 'lucide-react';
 import { quickcoverApi, type StaffLoginResponse } from '../lib/apiClient';
+import { TextDecode } from './motion/MotionPrimitives';
+import { QuickCoverLogo } from './QuickCoverLogo';
 import { Alert } from './ui';
 
 export type StaffPortalKind = 'admin' | 'employee' | 'agent';
@@ -176,39 +178,37 @@ export function StaffAuthGate({
 
   if (!isAuthorizedSession) {
     return (
-      <div className="min-h-[100svh] bg-[#041910] text-slate-100 flex flex-col">
-        <header className="border-b border-[#17523a] bg-[#072b1c]/90 backdrop-blur">
+      <div className="min-h-[100svh] bg-[#041910] text-[#e4ede8] flex flex-col">
+        <header className="border-b border-[#17523a] bg-[#072b1c]">
           <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-14">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-white">
-                Q
-              </span>
+              <QuickCoverLogo size="md" />
               <div className="leading-tight">
-                <p className="font-display text-sm font-extrabold text-white">
-                  QuickCover <span className="text-[#f3a472]">{config.title}</span>
+                <p className="font-display text-sm font-semibold text-white">
+                  QuickCover <span className="text-[#f29a63]">{config.title}</span>
                 </p>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-                  {config.eyebrow}
+                <p className="font-mono text-[11px] font-medium text-[#c6d6cd]">
+                  <TextDecode text={config.eyebrow} triggerOnView={false} />
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#17523a] bg-[#0c3825] px-3 py-1 text-[10px] font-bold tracking-wider text-slate-200">
-              <Lock className="h-3 w-3 text-primary" aria-hidden="true" />
-              {config.badge}
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#17523a] bg-[#0c3825] px-3 py-1 text-xs font-medium text-[#e4ede8]">
+              <Lock className="h-3.5 w-3.5 text-[#f29a63]" strokeWidth={1.6} aria-hidden="true" />
+              <TextDecode text={config.badge} triggerOnView={false} />
             </span>
           </div>
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 flex items-center justify-center px-4 py-12 outline-none">
-          <div className="w-full max-w-md rounded-3xl border border-[#17523a] bg-[#072b1c]/95 p-7 sm:p-8 shadow-2xl space-y-6">
+          <div className="w-full max-w-md rounded-2xl border border-[#17523a] bg-[#072b1c] p-7 sm:p-8 shadow-[var(--shadow-card)] space-y-6">
             <div className="space-y-3">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary">
-                <PortalIcon className="h-6 w-6" aria-hidden="true" />
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#0c3825] border border-[#1c6246] text-[#f29a63]">
+                <PortalIcon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
               </div>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-white">
                 {config.heading}
               </h1>
-              <p className="text-sm leading-relaxed text-slate-400">
+              <p className="text-sm leading-relaxed text-[#c6d6cd]">
                 {config.description}
               </p>
             </div>
@@ -217,7 +217,7 @@ export function StaffAuthGate({
               <div>
                 <label
                   htmlFor={`${portal}-identifier`}
-                  className="block text-xs font-bold text-slate-200 mb-1.5"
+                  className="block text-xs font-semibold text-[#e4ede8] mb-1.5"
                 >
                   Corporate Email or Mobile Number
                 </label>
@@ -229,14 +229,14 @@ export function StaffAuthGate({
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder={config.placeholder}
-                  className="h-12 w-full rounded-xl border border-[#1c6246] bg-[#041910] px-4 text-sm text-white placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="h-12 w-full rounded-button border border-[#1c6246] bg-[#041910] px-4 text-sm text-white placeholder:text-[#8ea99b] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor={`${portal}-password`}
-                  className="block text-xs font-bold text-slate-200 mb-1.5"
+                  className="block text-xs font-semibold text-[#e4ede8] mb-1.5"
                 >
                   Password
                 </label>
@@ -250,13 +250,13 @@ export function StaffAuthGate({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="h-12 w-full rounded-xl border border-[#1c6246] bg-[#041910] pl-4 pr-12 text-sm text-white placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="h-12 w-full rounded-button border border-[#1c6246] bg-[#041910] pl-4 pr-12 text-sm text-white placeholder:text-[#8ea99b] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:text-white"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#8ea99b] hover:text-white"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -272,26 +272,26 @@ export function StaffAuthGate({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-button bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>{submitting ? 'Verifying credentials…' : `Sign in to ${config.title}`}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
 
-            <div className="border-t border-[#17523a] pt-4 space-y-2 text-[11px] leading-relaxed text-slate-300">
-              <p className="flex items-center gap-1.5 font-semibold text-slate-200">
-                <Lock className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
+            <div className="border-t border-[#17523a] pt-4 space-y-2 text-xs leading-relaxed text-[#c6d6cd]">
+              <p className="flex items-center gap-1.5 font-semibold text-[#e4ede8]">
+                <Lock className="h-3.5 w-3.5 text-[#f29a63] shrink-0" aria-hidden="true" />
                 Protected by server-enforced JWT &amp; RBAC
               </p>
-              <p>
+              <p className="text-[#8ea99b]">
                 Failed attempts are rate-limited and trigger temporary account lockout. Session tokens are held strictly in memory and cleared on sign out or refresh.
               </p>
             </div>
           </div>
         </main>
 
-        <footer className="border-t border-[#17523a] py-4 text-center text-[11px] text-slate-400">
+        <footer className="border-t border-[#17523a] py-4 text-center text-xs text-[#8ea99b]">
           QuickCover Internal Operations · Not intended for customer access
         </footer>
       </div>
@@ -306,31 +306,29 @@ export function StaffAuthGate({
       <header className="sticky top-0 z-40 h-16 border-b border-[#17523a] bg-navy text-white shadow-sm">
         <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-14">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary font-display text-base font-extrabold text-white">
-              Q
-            </span>
+            <QuickCoverLogo size="md" />
             <div className="min-w-0 leading-tight">
-              <p className="truncate font-display text-sm font-extrabold text-white">
-                QuickCover <span className="text-primary">{config.title}</span>
-              </p>
-              <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-300">
-                Separate Internal Portal
-              </p>
+                <p className="truncate font-display text-sm font-semibold text-white">
+                  QuickCover <span className="text-[#f29a63]">{config.title}</span>
+                </p>
+                <p className="truncate text-[11px] font-medium text-[#c6d6cd]">
+                  Separate internal portal
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex flex-col items-end leading-tight">
-              <span className="text-xs font-bold text-white">{displayIdentity}</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-                {primaryRole.replace(/_/g, ' ')}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#17523a] bg-[#0c3825] px-3.5 text-xs font-bold text-slate-100 transition-colors hover:border-primary hover:text-primary"
-            >
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:flex flex-col items-end leading-tight">
+                <span className="text-xs font-semibold text-white">{displayIdentity}</span>
+                <span className="font-mono text-[11px] font-medium text-[#f29a63]">
+                  {primaryRole.replace(/_/g, ' ')}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#17523a] bg-[#0c3825] px-3.5 text-xs font-semibold text-[#e4ede8] transition-colors hover:border-primary hover:text-[#f29a63]"
+              >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sign Out</span>
             </button>

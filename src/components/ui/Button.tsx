@@ -6,11 +6,11 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'dan
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover border border-transparent shadow-[var(--shadow-primary)]',
-  secondary: 'bg-navy text-white hover:bg-navy-secondary border border-transparent shadow-[var(--shadow-navy)]',
+  primary: 'bg-primary text-white hover:bg-primary-hover border border-transparent shadow-xs',
+  secondary: 'bg-navy text-white hover:bg-navy-secondary border border-transparent shadow-xs',
   outline: 'bg-surface text-heading border border-border hover:border-primary hover:bg-primary-soft',
   ghost: 'bg-transparent text-heading border border-transparent hover:bg-primary-soft',
-  danger: 'bg-danger text-white hover:bg-danger/90 border border-transparent shadow-[var(--shadow-danger)]',
+  danger: 'bg-danger text-white hover:bg-danger/90 border border-transparent shadow-xs',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -21,7 +21,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 export const buttonBaseClass =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-display font-bold leading-none transition-all duration-150 cursor-pointer select-none active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-display font-semibold leading-none transition-[color,background-color,border-color,transform] duration-150 cursor-pointer select-none active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant;

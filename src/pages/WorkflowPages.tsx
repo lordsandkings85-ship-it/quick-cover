@@ -161,7 +161,7 @@ export function QuoteWizardPage({ onNavigateHash }: { onNavigateHash: (h: string
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-6">
         <div className="flex gap-2">
           {[1, 2, 3].map((n) => (
-            <div key={n} className={`h-2 flex-1 rounded-full ${n <= step ? 'bg-primary' : 'bg-slate-200'}`} />
+            <div key={n} className={`h-2 flex-1 rounded-full ${n <= step ? 'bg-primary' : 'bg-border'}`} />
           ))}
         </div>
 

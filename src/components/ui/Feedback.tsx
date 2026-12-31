@@ -266,7 +266,7 @@ export interface SkeletonLoaderProps {
 }
 
 export function SkeletonLoader({ variant = 'card', lines = 3, label = 'Loading content', className }: SkeletonLoaderProps) {
-  const block = 'animate-pulse rounded-xl bg-slate-200';
+  const block = 'animate-pulse rounded-xl bg-border';
   return (
     <div role="status" aria-label={label} className={cx('w-full', className)}>
       <div className="animate-pulse space-y-3" aria-hidden="true">

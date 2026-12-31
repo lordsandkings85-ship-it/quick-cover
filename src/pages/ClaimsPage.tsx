@@ -543,7 +543,7 @@ function LocalClaimWorkspace({
             {...register('description')}
           />
           <div>
-            <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-background px-4 text-xs font-bold text-body transition-colors hover:border-primary hover:bg-primary-soft">
+            <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background px-4 text-xs font-semibold text-body transition-colors hover:border-primary hover:bg-primary-soft">
               <Upload className="h-4 w-4" aria-hidden="true" />
               <span>{photoNames.length > 0 ? `${photoNames.length} file name(s) recorded` : 'Record attachment file names (optional)'}</span>
               <input
@@ -656,7 +656,7 @@ function LocalClaimWorkspace({
                   <div className="grid grid-cols-4 gap-2">
                     {['Registered', 'Inspection', 'Approved', 'Settled'].map((label, index) => (
                       <div key={label} className="text-center">
-                        <div className={`h-2 rounded-full ${index < tracked.stage ? 'bg-primary' : 'bg-slate-200'}`} />
+                        <div className={`h-2 rounded-full ${index < tracked.stage ? 'bg-primary' : 'bg-border'}`} />
                         <p className={`mt-1.5 text-[11px] font-bold ${index < tracked.stage ? 'text-heading' : 'text-muted'}`}>
                           {label}
                         </p>

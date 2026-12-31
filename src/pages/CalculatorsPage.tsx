@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { TextDecode } from '../components/motion/MotionPrimitives';
 import { useSubpageScrollMotion } from '../components/motion/GsapMotion';
 import {
   ArrowRight,
@@ -438,10 +439,10 @@ function ResultCard({
         <div className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-brand-deep dark:text-primary">
-              {label}
+              <TextDecode key={label} text={label} triggerOnView={false} />
             </p>
             <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
-              Indicative
+              <TextDecode text="Indicative" triggerOnView={false} />
             </span>
           </div>
 
@@ -2109,6 +2110,7 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
         title="Calculators that make cover and money easier to plan"
         description="Fourteen insurance and financial calculators with transparent formulas — estimate premiums, plan life cover, compare EMIs and project savings. Every tool recalculates instantly and can be printed or saved as a PDF."
         badge="14 calculators + 3 tools"
+        precisionGrid
         breadcrumbs={[
           { label: 'Home', href: '#/' },
           { label: 'Calculators' },
@@ -2239,11 +2241,10 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
                     type="button"
                     aria-pressed={active}
                     onClick={() => select(calc.id)}
-                    className={`${colSpanClass} gsap-stagger-item group relative flex cursor-pointer flex-col justify-between gap-2.5 rounded-2xl border p-3.5 text-left transition-all duration-150 ${
-                      active
-                        ? 'border-[#072b1c] bg-[#072b1c] text-white shadow-[var(--shadow-navy)] dark:border-primary dark:bg-[#0c3825]'
-                        : 'border-border bg-surface hover:border-primary/65 hover:bg-primary-soft/30 dark:hover:bg-[#0c3825]/80'
-                    }`}
+                    className={`${colSpanClass} gsap-stagger-item group relative flex cursor-pointer flex-col justify-between gap-2.5 rounded-2xl border p-3.5 text-left transition-[color,background-color,border-color] duration-150 ${active
+                      ? 'border-[#17523a] bg-[#072b1c] text-white shadow-[var(--shadow-card)] dark:border-primary dark:bg-[#0c3825]'
+                      : 'border-border bg-surface hover:border-primary/65 hover:bg-primary-soft/30 dark:hover:bg-[#0c3825]/80'
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
@@ -2252,18 +2253,18 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
                           : 'bg-primary-soft text-brand-deep dark:bg-[#0c3825] dark:text-[#f29a63]'
                           }`}
                       >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
+                        <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                       </span>
                       {active ? (
                         <Check className="h-3.5 w-3.5 shrink-0 text-[#f29a63]" aria-hidden="true" />
                       ) : (
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+                        <span className="font-mono text-[11px] font-medium text-muted">
                           {calc.category.split(' ')[0]}
                         </span>
                       )}
                     </div>
                     <span
-                      className={`font-display text-xs font-extrabold leading-snug ${active ? 'text-white' : 'text-heading'
+                      className={`font-display text-xs font-semibold leading-snug ${active ? 'text-white' : 'text-heading'
                         }`}
                     >
                       {calc.title}
@@ -2277,7 +2278,7 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
           {/* 12-Column Aligned Everyday Tools Row */}
           <div className="grid grid-cols-1 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3.5 sm:px-5 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <h3 className="font-display text-sm font-extrabold text-heading">Everyday tools</h3>
+              <h3 className="font-display text-sm font-semibold text-heading">Everyday tools</h3>
               <p className="text-xs text-muted">BMI screening check, printable rent receipt &amp; GST invoice builder.</p>
             </div>
             <div
@@ -2336,7 +2337,7 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
               </span>
               <div>
                 <span className="type-overline inline-flex items-center rounded-full border border-primary/35 bg-primary-soft px-2.5 py-0.5 text-brand-deep dark:bg-[#0c3825] dark:text-[#f29a63]">
-                  {activeCalc ? activeCalc.category : 'Everyday tool'}
+                  <TextDecode key={activeId} text={activeCalc ? activeCalc.category : 'Everyday tool'} triggerOnView={false} />
                 </span>
                 <h2
                   id="calculator-workspace-heading"
@@ -2349,7 +2350,7 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
             </div>
             <div className="flex lg:col-span-3 lg:justify-end">
               <span className="rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] font-bold text-muted">
-                5 / 7 GRID · LIVE FORMULA
+                <TextDecode key={`mode-${activeId}`} text="5 / 7 GRID · LIVE FORMULA" triggerOnView={false} />
               </span>
             </div>
           </div>

@@ -114,19 +114,19 @@ export function ResourcesPage({ onNavigate }: { onNavigate: (r: PageRoute) => vo
         <article
           className={`flex h-full ${
             horizontal ? 'flex-col justify-between gap-4 sm:flex-row sm:items-center' : 'flex-col justify-between'
-          } rounded-[24px] border p-6 transition-all duration-200 hover:-translate-y-0.5 ${
+          } rounded-2xl border p-6 transition-[border-color,background-color] duration-150 ${
             isLead
-              ? 'border-[#17523a] bg-[#072b1c] text-white shadow-[var(--shadow-navy)] lg:p-8'
+              ? 'border-[#17523a] bg-[#072b1c] text-white shadow-[var(--shadow-card)] lg:p-8'
               : 'bento-card'
           }`}
         >
           <div className={horizontal ? 'min-w-0 flex-1' : ''}>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
               <span
-                className={`rounded-full border px-2.5 py-1 ${
+                className={`rounded-lg border px-2.5 py-0.5 ${
                   isLead
-                    ? 'border-primary/40 bg-primary/15 text-[#f29a63]'
-                    : 'border-primary/40 bg-primary-soft text-brand-deep dark:bg-[#0c3825] dark:text-primary'
+                    ? 'border-[#1c6246] bg-[#0c3825] text-[#f29a63]'
+                    : 'border-primary/35 bg-primary-soft text-brand-deep dark:bg-[#0c3825] dark:text-[#f29a63]'
                 }`}
               >
                 {article.category}

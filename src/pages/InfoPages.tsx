@@ -1504,12 +1504,6 @@ export function NotFoundPage({
 
   return (
     <div className="relative overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-dot-grid opacity-50" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-primary/15 blur-3xl"
-      />
-
       <div className="relative w-full px-4 py-12 text-center sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
         <svg
           viewBox="0 0 360 240"
@@ -1532,9 +1526,8 @@ export function NotFoundPage({
           <circle cx="300" cy="50" r="20" fill="#aa5b28" opacity="0.2" />
           <circle cx="50" cy="170" r="11" fill="#da6119" opacity="0.32" />
           <circle cx="72" cy="54" r="5" fill="#072b1c" opacity="0.16" />
-          <path d="M312 150 l6 12 12 6 -12 6 -6 12 -6 -12 -12 -6 12 -6 z" fill="#da6119" opacity="0.65" />
 
-          <g className="qc-float">
+          <g>
             <path
               d="M180 24 L262 53 V118 C262 166 226 198 180 214 C134 198 98 166 98 118 V53 Z"
               fill="url(#qc404shield)"

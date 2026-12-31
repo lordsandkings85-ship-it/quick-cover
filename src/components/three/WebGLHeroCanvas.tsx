@@ -116,9 +116,9 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
 }
 
 /**
- * Full-bleed interactive GLSL WebGL hero background with a restrained Electric Cobalt
- * sculptural contour field. Falls back gracefully to a static CSS cobalt field when
- * WebGL is unavailable or reduced motion is on.
+ * Full-bleed interactive GLSL WebGL hero background rendering the Heritage Evergreen
+ * & Terracotta architectural contour field. Falls back gracefully to a static CSS
+ * field when WebGL is unavailable or reduced motion is enabled.
  */
 export function WebGLHeroCanvas({ className = '' }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

@@ -29,7 +29,7 @@ function useFieldIds(providedId: string | undefined, error: string | null | unde
 }
 
 export const inputClass =
-  'w-full min-h-11 rounded-input border border-border bg-surface px-4 text-sm font-medium text-heading placeholder:text-muted placeholder:font-normal transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-muted aria-[invalid=true]:border-danger';
+  'w-full min-h-11 rounded-input border border-border bg-surface px-4 text-sm font-medium text-heading placeholder:text-muted placeholder:font-normal transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted aria-[invalid=true]:border-danger';
 
 function FieldFrame({
   id,
@@ -132,7 +132,7 @@ export function TextInput({
           )}
         >
           {leadingAddon && (
-            <span className="inline-flex items-center border-r border-border bg-slate-50 px-3 text-xs font-bold text-body">
+            <span className="inline-flex items-center border-r border-border bg-surface-secondary px-3 text-xs font-semibold text-body">
               {leadingAddon}
             </span>
           )}
@@ -142,7 +142,7 @@ export function TextInput({
             aria-invalid={f.invalid || undefined}
             aria-describedby={f.describedBy}
             className={cx(
-              'min-w-0 flex-1 bg-transparent px-3 text-sm font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-muted',
+              'min-w-0 flex-1 bg-transparent px-3 text-sm font-medium text-heading outline-none placeholder:font-normal placeholder:text-muted focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted',
               className,
             )}
             {...rest}
@@ -323,7 +323,7 @@ export function CurrencyInput({
           f.invalid && 'border-danger',
         )}
       >
-        <span className="inline-flex items-center border-r border-border bg-slate-50 px-3 text-sm font-bold text-body" aria-hidden="true">
+        <span className="inline-flex items-center border-r border-border bg-surface-secondary px-3 text-sm font-semibold text-body" aria-hidden="true">
           ₹
         </span>
         <input
@@ -405,7 +405,7 @@ export function FileUpload({
       <label
         htmlFor={f.id}
         className={cx(
-          'flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-input border border-dashed border-border bg-slate-50 px-4 text-sm font-bold text-heading transition-colors hover:border-primary hover:bg-primary-soft focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy',
+          'flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-input border border-dashed border-border bg-surface-secondary px-4 text-sm font-semibold text-heading transition-colors hover:border-primary hover:bg-primary-soft focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-navy',
           shownError && 'border-danger',
           className,
         )}
@@ -561,7 +561,7 @@ export function RadioGroup({
               htmlFor={id}
               className={cx(
                 'flex min-h-11 cursor-pointer items-start gap-2.5 rounded-input border px-3 py-2.5 text-sm transition-colors',
-                checked ? 'border-primary bg-primary-soft' : 'border-border bg-surface hover:border-slate-300',
+                checked ? 'border-primary bg-primary-soft' : 'border-border bg-surface hover:border-border-strong',
               )}
             >
               <input

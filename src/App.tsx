@@ -65,6 +65,15 @@ const CustomerPortalApp = lazy(() =>
 const CustomerAuthPage = lazy(() =>
   import('./customer/pages/AuthPages').then((m) => ({ default: m.CustomerAuthPage })),
 );
+import QuickCoverPreloader from './components/three/QuickCoverPreloader';
+
+function shouldShowIntroForUrl(rawHash?: string): boolean {
+  if (typeof window === 'undefined') return false;
+  const hash = rawHash ?? window.location.hash ?? '#/';
+  const cleanHash = hash.replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/';
+  if (hash.includes('intro=1') || window.location.search.includes('intro=1')) return true;
+  return cleanHash === '/';
+}
 import type { CustomerSection } from './customer/types';
 
 interface ParsedRoute {
@@ -238,8 +247,13 @@ export function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [customerToken, setCustomerToken] = useState<string | undefined>(undefined);
   const [staffSessions, setStaffSessions] = useState<Partial<Record<StaffPortalKind, StaffSession>>>({});
+  const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntroForUrl());
   const { loaderActive, loaderVariant, loaderMessage, loaderProgress, showLoader, hideLoader, intendedRedirect, setIntendedRedirect, pushToast } =
     useUiStore();
+
+  const handleIntroComplete = () => {
+    setShowIntro(false);
+  };
 
   useEffect(() => {
     saveAppState(state);
@@ -249,7 +263,9 @@ export function App() {
     setParsed(normaliseLocation());
 
     const onHash = () => {
-      setParsed(normaliseLocation());
+      const next = normaliseLocation();
+      setParsed(next);
+      if (next.rawHash.includes('intro=1')) setShowIntro(true);
       scrollToTop(false);
     };
     window.addEventListener('hashchange', onHash);
@@ -480,7 +496,7 @@ export function App() {
               isDashboardRoute ? (
                 <DashboardSkeleton />
               ) : (
-                <div className="py-24 text-center text-sm font-semibold text-slate-500">Loading page…</div>
+                <div className="py-24 text-center text-sm font-medium text-muted">Loading page…</div>
               )
             }
           >
@@ -599,22 +615,22 @@ export function App() {
                   />
                 ) : (
                   <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-5">
-                    <h1 className="font-display text-3xl font-extrabold text-slate-900">Sign in to Customer Portal</h1>
-                    <p className="text-sm text-slate-600">
+                    <h1 className="font-display text-3xl font-semibold text-heading">Sign in to Customer Portal</h1>
+                    <p className="text-sm text-body">
                       Access your policies, renewals, claims, documents, and support tickets.
                     </p>
                     <div className="flex flex-wrap justify-center gap-3">
                       <button
                         type="button"
                         onClick={() => handleOpenLogin(parsed.rawHash)}
-                        className="h-11 px-6 rounded-full bg-[#da6119] hover:bg-[#aa5b28] text-white font-bold text-sm cursor-pointer"
+                        className="h-11 px-6 rounded-button bg-primary hover:bg-primary-hover text-white font-semibold text-sm cursor-pointer transition-colors"
                       >
                         Continue with Mobile OTP
                       </button>
                       <button
                         type="button"
                         onClick={() => navigateHash('#/login')}
-                        className="h-11 px-6 rounded-full border border-slate-300 bg-white text-slate-900 font-bold text-sm cursor-pointer"
+                        className="h-11 px-6 rounded-button border border-border bg-surface text-heading font-semibold text-sm cursor-pointer transition-colors hover:border-primary"
                       >
                         Open Login Page
                       </button>
@@ -635,6 +651,7 @@ export function App() {
           message={loaderMessage}
           progress={loaderProgress}
         />
+        <QuickCoverPreloader active={showIntro} onComplete={handleIntroComplete} />
         <ToastContainer />
         <CookieConsent />
 

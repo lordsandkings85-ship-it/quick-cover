@@ -258,7 +258,7 @@ const CATEGORY_ESTIMATE_NOTES: Record<
 
 const chipClass = (active: boolean) =>
   cx(
-    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-bold transition-all duration-150',
+    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border px-4 text-xs font-semibold transition-[color,background-color,border-color] duration-150',
     active
       ? 'border-primary bg-primary text-white shadow-xs'
       : 'border-border bg-surface text-body hover:border-primary hover:text-heading',

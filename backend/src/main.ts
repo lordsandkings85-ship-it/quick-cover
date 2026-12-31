@@ -72,6 +72,31 @@ export class AppModule implements NestModule {
   }
 }
 
+function resolveCorsOrigins(isProduction: boolean): string[] {
+  const origins = new Set<string>();
+  const addCsv = (raw?: string) => {
+    if (!raw) return;
+    for (const entry of raw.split(',')) {
+      const trimmed = entry.trim().replace(/\/+$/, '');
+      if (trimmed) origins.add(trimmed);
+    }
+  };
+  addCsv(process.env.FRONTEND_ORIGIN);
+  addCsv(process.env.APP_URL);
+  for (const hostEnv of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    if (hostEnv?.trim()) origins.add(`https://${hostEnv.trim().replace(/^https?:\/\//, '')}`);
+  }
+  if (!isProduction) {
+    origins.add('http://localhost:3000');
+    origins.add('http://localhost:5173');
+  }
+  return Array.from(origins);
+}
+
 async function bootstrap() {
   const env = validateStartupEnv();
   const app = await NestFactory.create(AppModule, { rawBody: true });
@@ -89,7 +114,7 @@ async function bootstrap() {
     next();
   });
   app.enableCors({
-    origin: (process.env.FRONTEND_ORIGIN || 'http://localhost:5173').split(',').map((o) => o.trim()),
+    origin: resolveCorsOrigins(env.isProduction),
     credentials: true,
   });
   app.setGlobalPrefix('api/v1');
@@ -117,6 +142,6 @@ async function bootstrap() {
   );
 }
 
-if (require.main === module) {
+if (!process.env.JEST_WORKER_ID && !process.env.VITEST) {
   bootstrap();
 }

@@ -38,6 +38,7 @@ import {
 import { LANGUAGES_14, LanguageOption } from '../data/extendedFeatures';
 import { hasLocalizedCopy } from '../lib/translations';
 import { useUiStore } from '../lib/uiStore';
+import { QuickCoverLogo } from './QuickCoverLogo';
 import { PrimaryButton } from './ui/Button';
 import { MegaMenu, MobileNavigation, navPillClass } from './ui/Navigation';
 import { cx } from './ui/utils';
@@ -300,8 +301,8 @@ export function AppHeader({
       <header
         data-scrolled={scrolled ? 'true' : 'false'}
         className={cx(
-          'sticky top-0 z-40 w-full border-b border-border bg-surface/95 backdrop-blur-md transition-shadow',
-          scrolled && 'shadow-[0_10px_28px_-16px_rgba(15,23,42,0.28)]',
+          'sticky top-0 z-40 w-full border-b border-border bg-surface transition-shadow',
+          scrolled && 'shadow-[var(--shadow-card)]',
         )}
       >
         {/* Utility strip */}
@@ -446,7 +447,7 @@ export function AppHeader({
                         'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors',
                         largeText
                           ? 'border-primary bg-primary-soft text-heading'
-                          : 'border-border bg-background text-body hover:bg-slate-100',
+                          : 'border-border bg-background text-body hover:bg-surface-secondary',
                       )}
                     >
                       <span className="inline-flex items-center gap-2">
@@ -462,7 +463,7 @@ export function AppHeader({
                         'flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors',
                         highContrast
                           ? 'border-primary bg-primary-soft text-heading'
-                          : 'border-border bg-background text-body hover:bg-slate-100',
+                          : 'border-border bg-background text-body hover:bg-surface-secondary',
                       )}
                     >
                       <span className="inline-flex items-center gap-2">
@@ -485,20 +486,18 @@ export function AppHeader({
             className="group flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5"
             aria-label="QuickCover Insurance — Home"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-white shadow-xs transition-colors group-hover:bg-primary-hover">
-              Q
-            </span>
+            <QuickCoverLogo size="md" />
             <span className="flex flex-col text-left leading-none">
-              <span className="font-display text-[19px] font-extrabold tracking-tight text-heading">
+              <span className="font-display text-[19px] font-bold tracking-tight text-heading">
                 Quick<span className="text-brand-deep">Cover</span>
               </span>
-              <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Insurance</span>
+              <span className="mt-0.5 text-[11px] font-medium text-muted">Insurance</span>
             </span>
           </button>
 
           <nav
             aria-label="Primary"
-            className="relative hidden items-center gap-0.5 rounded-full border border-border/80 bg-slate-100/80 p-1 lg:flex"
+            className="relative hidden items-center gap-0.5 rounded-full border border-border/80 bg-surface-secondary/75 p-1 lg:flex"
           >
             <button
               type="button"
@@ -665,14 +664,14 @@ interface AppFooterProps {
 }
 
 const footerLinkClass =
-  'inline-flex min-h-11 cursor-pointer items-center break-words text-left text-[13px] text-slate-400 transition-colors hover:text-primary sm:min-h-0 sm:py-1';
+  'inline-flex min-h-11 cursor-pointer items-center break-words text-left text-[13px] text-[#8ea99b] transition-colors hover:text-[#f29a63] sm:min-h-0 sm:py-1';
 
 export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
   return (
-    <footer className="mt-auto border-t border-slate-800 bg-navy text-slate-300">
+    <footer className="mt-auto border-t border-[#17523a] bg-navy text-[#c6d6cd]">
       <div className="w-full px-4 py-12 sm:px-6 lg:px-10 lg:py-14 xl:px-14 2xl:px-16">
         {/* Brand intro */}
-        <div className="flex flex-col gap-4 border-b border-slate-800 pb-8 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-[#17523a] pb-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2.5">
             <button
               type="button"
@@ -680,18 +679,16 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
               className="inline-flex min-h-11 cursor-pointer items-center gap-2.5"
               aria-label="QuickCover Insurance — Home"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-display text-lg font-extrabold text-white">
-                Q
-              </span>
-              <span className="font-display text-lg font-extrabold text-white">
+              <QuickCoverLogo size="md" />
+              <span className="font-display text-lg font-bold text-white">
                 Quick<span className="text-primary">Cover</span> Insurance
               </span>
             </button>
-            <p className="max-w-xl text-sm leading-relaxed text-slate-400">
+            <p className="max-w-xl text-sm leading-relaxed text-[#8ea99b]">
               Insurance that is easy to understand, simple to manage and designed around what matters most.
             </p>
           </div>
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-slate-700 bg-navy-secondary px-3 py-1.5 text-[11px] font-semibold text-slate-300">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#17523a] bg-navy-secondary px-3 py-1.5 text-xs font-medium text-[#c6d6cd]">
             <Shield className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             Demonstration insurance platform
           </span>
@@ -701,7 +698,7 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
         <div className="grid grid-cols-1 gap-x-6 gap-y-8 pb-10 pt-8 sm:grid-cols-2 lg:grid-cols-4">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title} className="min-w-0">
-              <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-white">{col.title}</h3>
+              <h3 className="mb-3 font-display text-xs font-semibold text-white">{col.title}</h3>
               <ul className="flex flex-col">
                 {col.links.map((link) => (
                   <li key={link.label}>
@@ -729,11 +726,11 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
         </div>
 
         {/* Contact + social + legal */}
-        <div className="space-y-5 border-t border-slate-800 pt-6 text-[11px] leading-relaxed text-slate-400">
+        <div className="space-y-5 border-t border-[#17523a] pt-6 text-xs leading-relaxed text-[#8ea99b]">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <ul className="flex flex-col gap-2 text-xs text-slate-300 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+            <ul className="flex flex-col gap-2 text-xs text-[#c6d6cd] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
               <li>
-                <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex min-h-11 items-center gap-2 break-all transition-colors hover:text-primary sm:min-h-0">
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex min-h-11 items-center gap-2 break-all transition-colors hover:text-[#f29a63] sm:min-h-0">
                   <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   {SUPPORT_EMAIL}
                 </a>
@@ -752,7 +749,7 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
                   rel="noopener noreferrer"
                   aria-label={`${label} (external platform homepage — official QuickCover profile not yet configured)`}
                   title={`${label} — external platform; official profile not yet configured`}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-800 bg-navy-secondary text-slate-300 transition-colors hover:border-primary hover:text-primary"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#17523a] bg-navy-secondary text-[#c6d6cd] transition-colors hover:border-primary hover:text-[#f29a63]"
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </a>

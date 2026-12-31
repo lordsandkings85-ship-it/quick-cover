@@ -48,7 +48,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
                   {item.label}
                 </a>
               )}
-              {!isLast && <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />}
+              {!isLast && <ChevronRight className="h-3.5 w-3.5 text-muted" aria-hidden="true" />}
             </li>
           );
         })}

@@ -71,10 +71,10 @@ export function CustomerLoadingSkeleton() {
     <div className="space-y-4 animate-pulse" aria-label="Loading customer portal">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-28 rounded-[20px] bg-slate-200/70" />
+          <div key={n} className="h-28 rounded-2xl bg-border/60" />
         ))}
       </div>
-      <div className="h-56 rounded-[20px] bg-slate-200/60" />
+      <div className="h-56 rounded-2xl bg-border/50" />
     </div>
   );
 }

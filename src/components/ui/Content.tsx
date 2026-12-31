@@ -24,6 +24,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { cx } from './utils';
 import { OutlineButton, PrimaryButton } from './Button';
+import { TextDecode } from '../motion/MotionPrimitives';
 import { EmptyState } from './Feedback';
 import { FormError } from './Form';
 
@@ -615,7 +616,9 @@ export function TrustSection({ items, eyebrow = 'Why you can rely on us', title 
   return (
     <section aria-labelledby="trust-section-heading" className={className}>
       <div className="mb-8 max-w-2xl">
-        <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-brand-deep">{eyebrow}</p>
+        <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-brand-deep dark:text-primary">
+          <TextDecode text={eyebrow} />
+        </p>
         <h2 id="trust-section-heading" className="font-display text-2xl font-extrabold text-heading sm:text-4xl">
           {title}
         </h2>
@@ -676,28 +679,21 @@ export function CTASection({
       aria-labelledby="cta-section-heading"
       className={cx(
         'relative overflow-hidden rounded-card-lg p-6 sm:p-10 lg:p-12',
-        dark ? 'bg-navy text-white' : 'border border-primary/50 bg-primary-soft text-heading',
+        dark ? 'border border-[#17523a] bg-navy text-white' : 'border border-primary/40 bg-primary-soft text-heading',
         className,
       )}
     >
-      <div
-        aria-hidden="true"
-        className={cx(
-          'pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl',
-          dark ? 'bg-primary/20' : 'bg-primary/25',
-        )}
-      />
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
           {eyebrow && (
-            <p className={cx('text-xs font-bold uppercase tracking-wider', dark ? 'text-primary' : 'text-brand-deep')}>
-              {eyebrow}
+            <p className={cx('font-mono text-xs font-medium', dark ? 'text-[#f29a63]' : 'text-brand-deep')}>
+              <TextDecode text={eyebrow} />
             </p>
           )}
-          <h2 id="cta-section-heading" className={cx('mt-2 font-display text-2xl font-extrabold sm:text-4xl', dark ? 'text-white' : 'text-heading')}>
+          <h2 id="cta-section-heading" className={cx('mt-2 font-display text-2xl font-semibold tracking-tight sm:text-4xl', dark ? 'text-white' : 'text-heading')}>
             {title}
           </h2>
-          <p className={cx('mt-3 text-sm leading-relaxed sm:text-base', dark ? 'text-slate-300' : 'text-body')}>{description}</p>
+          <p className={cx('mt-3 text-sm leading-relaxed sm:text-base', dark ? 'text-[#c6d6cd]' : 'text-body')}>{description}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
           <PrimaryButton size="lg" onClick={primaryAction.onClick} rightIcon={<ArrowRight className="h-4 w-4" />}>

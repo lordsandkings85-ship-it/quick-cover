@@ -245,7 +245,7 @@ export function CustomerPortalApp({
                   <BentoCard key={p.id} padding="lg" className="space-y-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-100">{p.category}</span>
+                        <span className="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-surface-secondary text-body">{p.category}</span>
                         <h3 className="mt-2 font-display text-lg font-extrabold text-heading">{p.product}</h3>
                         <p className="text-xs text-muted">{p.id} • {p.insuredObject}</p>
                       </div>
@@ -330,7 +330,7 @@ export function CustomerPortalApp({
                       <ClaimStatusBadge status={c.status} />
                     </div>
                     <p className="text-xs text-body">{c.description}</p>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
                       <div className="h-full bg-primary" style={{ width: `${(c.stage / 4) * 100}%` }} />
                     </div>
                     <p className="text-[11px] text-muted">Policy: {c.policyId} • Updated {c.updatedAt}</p>

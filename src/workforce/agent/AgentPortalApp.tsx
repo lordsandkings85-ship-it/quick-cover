@@ -256,7 +256,7 @@ export function AgentPortalApp({ state, accessToken, onNavigate }: AgentPortalAp
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold">{l.status}</span>
+                        <span className="rounded-lg bg-surface-secondary px-2.5 py-0.5 font-medium text-body">{l.status}</span>
                         {l.status !== 'CONVERTED' && (
                           <button
                             type="button"
@@ -344,7 +344,7 @@ export function AgentPortalApp({ state, accessToken, onNavigate }: AgentPortalAp
             {state.policies.map((p) => (
               <BentoCard key={p.id} padding="md" className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div><p className="font-bold text-heading">{p.id} — {p.product}</p><p className="text-muted">Valid till {p.validTill} • ₹{p.totalPremium.toLocaleString('en-IN')}</p></div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-bold">{p.status}</span>
+                <span className="rounded-lg bg-surface-secondary px-2.5 py-0.5 font-medium text-body">{p.status}</span>
               </BentoCard>
             ))}
           </div>
