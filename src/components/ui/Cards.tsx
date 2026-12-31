@@ -322,12 +322,12 @@ export function SectionHeading({ id, eyebrow, title, description, align = 'left'
     >
       <div className={cx('max-w-2xl', align === 'center' && 'mx-auto')}>
         {eyebrow && (
-          <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-brand-deep">{eyebrow}</p>
+          <p className="type-overline mb-1.5 text-brand-deep dark:text-primary">{eyebrow}</p>
         )}
-        <h2 id={id} className="font-display text-2xl font-extrabold text-heading sm:text-4xl">
+        <h2 id={id} className="type-section-title">
           {title}
         </h2>
-        {description && <p className="mt-2 text-sm leading-relaxed text-body sm:text-base">{description}</p>}
+        {description && <p className="mt-2.5 text-sm leading-relaxed text-body sm:text-base">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

@@ -26,13 +26,23 @@ export function ScrollProgressBar() {
           scrollTrigger: {
             start: 0,
             end: () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
-            scrub: 0.25,
+            scrub: 0.2,
           },
         },
       );
     });
 
-    return () => ctx.revert();
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('hashchange', refresh);
+    const resizeObs =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => ScrollTrigger.refresh()) : null;
+    if (resizeObs && document.body) resizeObs.observe(document.body);
+
+    return () => {
+      window.removeEventListener('hashchange', refresh);
+      resizeObs?.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   return (
@@ -240,6 +250,130 @@ export function useHomeGsapChoreography(rootRef: RefObject<HTMLElement | null>) 
           },
         );
       }
+    }, root);
+
+    return () => ctx.revert();
+  }, [rootRef]);
+}
+
+/**
+ * Scroll-linked hero parallax shared by every inner PageHeader route.
+ */
+export function usePageHeroParallax(heroRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reduced) return;
+
+    const ctx = gsap.context(() => {
+      const aura = hero.querySelector('.gsap-hero-aura');
+      const copy = hero.querySelector('.gsap-hero-copy-block');
+
+      if (aura) {
+        gsap.to(aura, {
+          yPercent: 22,
+          xPercent: -8,
+          scale: 1.1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.5,
+          },
+        });
+      }
+
+      if (copy) {
+        gsap.to(copy, {
+          y: -18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.5,
+          },
+        });
+      }
+    }, hero);
+
+    return () => ctx.revert();
+  }, [heroRef]);
+}
+
+/**
+ * Reusable GSAP ScrollTrigger choreography for inner utility and interactive workspace pages.
+ * Animates strictly transform properties and keeps opacity visible by default.
+ */
+export function useSubpageScrollMotion(rootRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reduced) return;
+
+    const ctx = gsap.context(() => {
+      root.querySelectorAll('.gsap-stagger-group').forEach((group) => {
+        const items = group.querySelectorAll('.gsap-stagger-item');
+        if (!items.length) return;
+        gsap.fromTo(
+          items,
+          { y: 14, opacity: 1 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.42,
+            stagger: { each: 0.03, from: 'start', grid: 'auto' },
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: group,
+              start: 'top 94%',
+              once: true,
+            },
+          },
+        );
+      });
+
+      const stage = root.querySelector('.gsap-workbench-stage');
+      if (stage) {
+        gsap.fromTo(
+          stage,
+          { y: 18, scale: 0.988 },
+          {
+            y: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: stage,
+              start: 'top 92%',
+              end: 'top 40%',
+              scrub: 0.4,
+            },
+          },
+        );
+      }
+
+      root.querySelectorAll('.gsap-scroll-rule').forEach((rule) => {
+        const parent = rule.parentElement ?? rule;
+        gsap.fromTo(
+          rule,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: parent,
+              start: 'top 86%',
+              end: 'center 38%',
+              scrub: 0.35,
+            },
+          },
+        );
+      });
     }, root);
 
     return () => ctx.revert();

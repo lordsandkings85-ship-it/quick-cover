@@ -62,8 +62,8 @@ function useHashGuideParam(): string | null {
 const chipClass = (active: boolean) =>
   `inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-xs font-bold transition-colors ${
     active
-      ? 'border-navy bg-navy text-primary'
-      : 'border-border bg-surface text-body hover:border-primary hover:text-heading'
+      ? 'border-primary bg-primary text-white shadow-[var(--shadow-primary)]'
+      : 'border-border bg-surface text-body hover:border-primary hover:bg-primary-soft/60 hover:text-heading dark:hover:bg-[#0c3825]'
   }`;
 
 /* -------------------------------------------------------------------------- */
@@ -107,31 +107,79 @@ export function ResourcesPage({ onNavigate }: { onNavigate: (r: PageRoute) => vo
     setCategory('All');
   };
 
-  const featuredCard = (article: ResourceArticle, index: number) => (
-    <Reveal key={article.id} delay={index * 0.05} className="h-full">
-      <article className="bento-card flex h-full flex-col p-6">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-          <span className="rounded-full border border-primary/50 bg-primary-soft px-2.5 py-1 text-brand-deep">
-            {article.category}
-          </span>
-          <span className="inline-flex items-center gap-1 text-muted">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            {article.readMinutes} min read
-          </span>
-        </div>
-        <h3 className="mt-3 font-display text-lg font-extrabold leading-snug text-heading">{article.title}</h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-body">{article.summary}</p>
-        <button
-          type="button"
-          onClick={() => setOpenGuideId(article.id)}
-          className="mt-5 inline-flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-bold text-heading transition-colors hover:border-primary hover:bg-primary-soft"
+  const featuredCard = (article: ResourceArticle, index: number, horizontal = false) => {
+    const isLead = index === 0;
+    return (
+      <Reveal key={article.id} delay={index * 0.05} className="h-full">
+        <article
+          className={`flex h-full ${
+            horizontal ? 'flex-col justify-between gap-4 sm:flex-row sm:items-center' : 'flex-col justify-between'
+          } rounded-[24px] border p-6 transition-all duration-200 hover:-translate-y-0.5 ${
+            isLead
+              ? 'border-[#17523a] bg-[#072b1c] text-white shadow-[var(--shadow-navy)] lg:p-8'
+              : 'bento-card'
+          }`}
         >
-          Read guide
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </article>
-    </Reveal>
-  );
+          <div className={horizontal ? 'min-w-0 flex-1' : ''}>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+              <span
+                className={`rounded-full border px-2.5 py-1 ${
+                  isLead
+                    ? 'border-primary/40 bg-primary/15 text-[#f29a63]'
+                    : 'border-primary/40 bg-primary-soft text-brand-deep dark:bg-[#0c3825] dark:text-primary'
+                }`}
+              >
+                {article.category}
+              </span>
+              <span className={`qc-slashed-zero inline-flex items-center gap-1 tabular-nums ${isLead ? 'text-[#c6d6cd]' : 'text-muted'}`}>
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                {article.readMinutes} min read
+              </span>
+            </div>
+            <h3 className={`mt-4 font-display font-extrabold leading-snug ${isLead ? 'text-2xl text-white' : 'text-lg text-heading'}`}>
+              {article.title}
+            </h3>
+            <p className={`mt-2 text-sm leading-relaxed ${isLead ? 'text-[#c6d6cd]' : 'text-body'}`}>
+              {article.summary}
+            </p>
+            {isLead && article.sections.length > 0 && (
+              <div className="mt-5 border-t border-[#17523a] pt-4">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f29a63]">
+                  Inside this guide
+                </p>
+                <ul className="mt-2.5 space-y-2 text-xs text-[#c6d6cd]">
+                  {article.sections.slice(0, 4).map((sec, sIdx) => (
+                    <li key={sec.heading} className="flex items-start gap-2.5">
+                      <span className="qc-slashed-zero font-mono text-[11px] font-bold text-[#f29a63]">
+                        0{sIdx + 1}
+                      </span>
+                      <span className="leading-snug text-white/95">{sec.heading}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpenGuideId(article.id)}
+            className={`${horizontal ? 'shrink-0' : 'mt-6'} inline-flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-colors ${
+              isLead
+                ? 'bg-primary text-white hover:bg-primary-hover'
+                : 'border border-border bg-surface text-heading hover:border-primary hover:bg-primary-soft dark:hover:bg-[#0c3825]'
+            }`}
+          >
+            Read guide
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </article>
+      </Reveal>
+    );
+  };
+
+  const leadFeatured = featured[0];
+  const companionRight = featured.slice(1, 3);
+  const companionOverflow = featured.slice(3);
 
   return (
     <div className="pb-4">
@@ -151,15 +199,29 @@ export function ResourcesPage({ onNavigate }: { onNavigate: (r: PageRoute) => vo
       </PageHero>
 
       <div className="w-full space-y-16 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
-        {/* Featured */}
+        {/* Featured Editorial Bento Split */}
         <section aria-labelledby="featured-guides-heading">
           <SectionHeading
             id="featured-guides-heading"
             eyebrow="Featured guides"
             title="Start with the essentials"
-            description="Three guides that cover the foundations: how insurance works, choosing motor cover and understanding health waiting periods."
+            description="Foundational guides on how insurance works, choosing motor cover, understanding waiting periods and step-by-step claim preparation."
           />
-          <div className="grid gap-5 md:grid-cols-3">{featured.map(featuredCard)}</div>
+          {leadFeatured && (
+            <div className="space-y-5">
+              <div className="grid gap-5 lg:grid-cols-12">
+                <div className="lg:col-span-6">{featuredCard(leadFeatured, 0)}</div>
+                <div className="grid gap-5 lg:col-span-6">
+                  {companionRight.map((article, idx) => featuredCard(article, idx + 1))}
+                </div>
+              </div>
+              {companionOverflow.length > 0 && (
+                <div className={`grid gap-5 ${companionOverflow.length > 1 ? 'md:grid-cols-2' : ''}`}>
+                  {companionOverflow.map((article, idx) => featuredCard(article, idx + 3, companionOverflow.length === 1))}
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         {/* All guides with search and filters */}
@@ -508,7 +570,9 @@ export function GlossaryPage({ onNavigate }: { onNavigate: (r: PageRoute) => voi
                 aria-pressed={letter === 'All'}
                 onClick={() => setLetter('All')}
                 className={`min-h-10 cursor-pointer rounded-full px-3 text-xs font-bold transition-colors ${
-                  letter === 'All' ? 'bg-navy text-primary' : 'bg-background text-body hover:bg-primary-soft'
+                  letter === 'All'
+                    ? 'bg-primary text-white shadow-[var(--shadow-primary)]'
+                    : 'bg-background text-body hover:bg-primary-soft dark:hover:bg-[#0c3825]'
                 }`}
               >
                 All
@@ -526,10 +590,10 @@ export function GlossaryPage({ onNavigate }: { onNavigate: (r: PageRoute) => voi
                     onClick={() => setLetter(l)}
                     className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                       active
-                        ? 'bg-navy text-primary'
+                        ? 'bg-primary text-white shadow-[var(--shadow-primary)]'
                         : hasTerms
-                          ? 'bg-background text-heading hover:bg-primary-soft cursor-pointer'
-                          : 'cursor-not-allowed bg-transparent text-slate-300'
+                          ? 'cursor-pointer bg-background text-heading hover:bg-primary-soft dark:hover:bg-[#0c3825]'
+                          : 'cursor-not-allowed bg-transparent text-muted/35'
                     }`}
                   >
                     {l}
@@ -555,7 +619,7 @@ export function GlossaryPage({ onNavigate }: { onNavigate: (r: PageRoute) => voi
                 <div className="mb-4 flex items-center gap-3">
                   <span
                     id={`glossary-group-${groupLetter}`}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-navy font-display text-base font-extrabold text-primary"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/40 bg-primary-soft font-display text-base font-extrabold text-brand-deep dark:bg-[#0c3825] dark:text-primary"
                   >
                     {groupLetter}
                   </span>

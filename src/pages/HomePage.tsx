@@ -779,42 +779,139 @@ export function HomePage({
       </section>
 
       {/* ================================================================== */}
-      {/*  8. Learning Hub + Principles Depth Carousel                       */}
+      {/*  8. Learning Hub — Editorial Knowledge Bento + Depth Carousel      */}
       {/* ================================================================== */}
       <section id="learning-hub" aria-labelledby="learning-heading" className="bg-surface py-16 lg:py-24">
-        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-16">
-          <SectionHeading
-            id="learning-heading"
-            eyebrow="Insurance Learning Hub"
-            title="Understand your cover before you choose"
-            description="Plain-language guides, glossary terms and calculators that explain how insurance works and what to check before buying."
-            action={
-              <OutlineButton onClick={() => onNavigate('resources')} rightIcon={<ArrowRight className="h-4 w-4" />}>
-                Visit Resources
+        <div className="w-full space-y-8 px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-16">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <SectionHeading
+              id="learning-heading"
+              eyebrow="Insurance Learning Hub"
+              title="Understand your cover before you choose"
+              description="Plain-language guides, glossary terms and calculators that explain how insurance works and what to check before buying."
+              className="mb-0 max-w-2xl"
+            />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OutlineButton onClick={() => onNavigate('glossary')} rightIcon={<ArrowUpRight className="h-4 w-4" />}>
+                Browse Glossary
               </OutlineButton>
-            }
-          />
-
-          <div className="gsap-stagger-group grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {LEARNING_HUB_RESOURCES.map((resource) => {
-              const Icon = resource.icon;
-              return (
-                <a key={resource.id} href={resource.href} className="gsap-stagger-item group block h-full">
-                  <SpotlightCard className="flex h-full flex-col rounded-[24px] border border-border bg-surface p-6 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-navy text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                      <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-5 font-display text-lg font-bold text-heading">{resource.title}</h3>
-                    <p className="mt-1.5 flex-1 text-sm leading-relaxed text-body">{resource.description}</p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 font-display text-sm font-bold text-heading">
-                      {resource.cta}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                    </span>
-                  </SpotlightCard>
-                </a>
-              );
-            })}
+              <PrimaryButton onClick={() => onNavigate('resources')} rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Visit Resources
+              </PrimaryButton>
+            </div>
           </div>
+
+          {/* Curated Topic Quick-Jump Bar */}
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-background/85 px-4 py-3">
+            <span className="mr-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand-deep dark:text-primary">
+              Popular Explainers
+            </span>
+            {[
+              { label: 'How waiting periods work', href: '#/resources?guide=health-waiting-periods' },
+              { label: 'NCB & IDV protection', href: '#/resources?guide=motor-comprehensive-vs-tp' },
+              { label: 'Claim documents checklist', href: '#/claims' },
+              { label: 'Compare calculators', href: '#/calculators' },
+            ].map((pill) => (
+              <a
+                key={pill.label}
+                href={pill.href}
+                className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-heading transition-colors hover:border-primary hover:bg-primary-soft hover:text-brand-deep dark:hover:bg-[#0c3825] dark:hover:text-primary"
+              >
+                <span>{pill.label}</span>
+                <ArrowUpRight className="h-3 w-3 text-primary" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+
+          {/* Asymmetric 5-Resource Bento Grid: 1 Featured Evergreen Anchor + Balanced 2x2 Companion Quad */}
+          {(() => {
+            const leadResource = LEARNING_HUB_RESOURCES[0];
+            const secondaryResources = LEARNING_HUB_RESOURCES.slice(1);
+            const LeadIcon = leadResource.icon;
+            return (
+              <div className="gsap-stagger-group grid grid-cols-1 gap-5 lg:grid-cols-12">
+                {/* Lead Resource Monolith */}
+                <a
+                  href={leadResource.href}
+                  className="gsap-stagger-item group relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-[#17523a] bg-[#072b1c] p-7 text-white shadow-[var(--shadow-navy)] transition-transform duration-200 hover:-translate-y-0.5 lg:col-span-5 lg:p-8"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-primary/18 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+                  />
+                  <div className="relative space-y-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/40 bg-primary/15 text-[#f29a63]">
+                        <LeadIcon className="h-6 w-6" strokeWidth={1.85} aria-hidden="true" />
+                      </span>
+                      <span className="qc-slashed-zero rounded-full border border-[#1c6246] bg-[#041910]/70 px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-[#f29a63]">
+                        01 / GUIDES LIBRARY
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-2xl font-extrabold tracking-tight text-white">
+                        {leadResource.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#c6d6cd]">
+                        {leadResource.description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 border-t border-[#17523a] pt-4">
+                      {['Motor', 'Health', 'Term Life', 'Travel', 'Claims'].map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-lg border border-[#1c6246] bg-[#0c3825] px-2.5 py-1 text-[11px] font-semibold text-[#c6d6cd]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <span className="relative mt-7 inline-flex w-fit items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-display text-sm font-extrabold text-white transition-colors group-hover:bg-primary-hover">
+                    {leadResource.cta}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </a>
+
+                {/* Balanced 2x2 Companion Bento Quad */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+                  {secondaryResources.map((resource, idx) => {
+                    const Icon = resource.icon;
+                    return (
+                      <a key={resource.id} href={resource.href} className="gsap-stagger-item group block h-full">
+                        <SpotlightCard className="flex h-full flex-col justify-between rounded-[24px] border border-border bg-background/70 p-6 shadow-[var(--shadow-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-surface dark:bg-[#072b1c]/90 dark:hover:bg-[#0c3825]">
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/35 bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-white dark:bg-[#0c3825]">
+                                <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                              </span>
+                              <span className="qc-slashed-zero font-mono text-[11px] font-bold text-muted">
+                                0{idx + 2}
+                              </span>
+                            </div>
+                            <h3 className="mt-5 font-display text-lg font-extrabold text-heading">
+                              {resource.title}
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-relaxed text-body">
+                              {resource.description}
+                            </p>
+                          </div>
+
+                          <span className="mt-5 inline-flex items-center gap-1.5 font-display text-sm font-bold text-brand-deep dark:text-primary">
+                            <span>{resource.cta}</span>
+                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                          </span>
+                        </SpotlightCard>
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 

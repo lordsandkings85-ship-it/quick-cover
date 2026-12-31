@@ -66,6 +66,18 @@
   --color-accent-danger: #c43b46;
   --color-accent-sky: #2d6f8e;
 
+  /* Modular Type Scale (1.25 Swiss Ratio rooted at 16px) */
+  --text-overline: 0.6875rem;   /* 11px */
+  --text-caption: 0.75rem;      /* 12px */
+  --text-body-sm: 0.875rem;     /* 14px */
+  --text-body: 1rem;            /* 16px */
+  --text-lead: clamp(1.0625rem, 1.3vw, 1.1875rem);     /* 17-19px */
+  --text-title-sm: 1.125rem;    /* 18px */
+  --text-title-md: clamp(1.375rem, 2.2vw, 1.75rem);    /* 22-28px */
+  --text-title-lg: clamp(1.625rem, 2.8vw, 2.25rem);    /* 26-36px */
+  --text-display: clamp(2rem, 3.8vw, 3.25rem);         /* 32-52px */
+  --text-kpi: clamp(2.125rem, 3.5vw, 3rem);            /* 34-48px */
+
   /* Typography */
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
@@ -181,12 +193,16 @@ html.dark .bg-slate-50, html.dark .bg-slate-100, html.dark .bg-slate-100\/80 { b
 html.dark .text-slate-900, html.dark .text-slate-800 { color: #f5f7f4; }
 html.dark .text-slate-700, html.dark .text-slate-600 { color: #c6d6cd; }
 html.dark .border-slate-200, html.dark .border-slate-300 { border-color: #17523a; }
-html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.qc-inline-num),
 html.dark select,
 html.dark textarea {
   background-color: #041910;
   color: #f5f7f4;
   border-color: #1c6246;
+}
+html.dark input.qc-inline-num {
+  background-color: transparent;
+  border-color: transparent;
 }
 html.dark input::placeholder,
 html.dark textarea::placeholder {
@@ -237,6 +253,67 @@ html.a11y-high-contrast { filter: contrast(1.14); }
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Explicit Typographic Role Helpers & 12-Column Architectural Grid */
+.type-overline {
+  font-family: var(--font-mono);
+  font-size: var(--text-overline);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.type-lead {
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  color: var(--color-body);
+}
+
+.type-section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-title-lg);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--color-heading);
+}
+
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--color-heading);
+}
+
+.type-kpi {
+  font-family: var(--font-display);
+  font-size: var(--text-kpi);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+.qc-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .qc-grid-12 {
+    gap: 1.5rem;
+  }
 }
 
 /* Crisp, unmistakable focus ring */
@@ -390,7 +467,8 @@ input[type="range"].qc-slider::-moz-range-thumb {
   box-shadow: 0 2px 8px rgba(170, 91, 40, 0.32);
 }
 
-/* Hide visible side & container scrollbars across browsers while preserving wheel, touch, and keyboard scrolling */
+/* Hide visible browser side scrollbars and inner panel scrollbars while preserving scrolling */
+:root,
 html,
 body,
 *,
@@ -399,11 +477,15 @@ body,
   scrollbar-width: none;
 }
 
+::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
 *::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
 }
 
 @keyframes qcSlide {

@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useSubpageScrollMotion } from '../components/motion/GsapMotion';
 import {
   ArrowRight,
   Bike,
   Calculator,
   Car,
+  Check,
   Coins,
   FileText,
   HeartPulse,
@@ -20,6 +23,7 @@ import {
   ShieldCheck,
   TrendingUp,
   Wallet,
+  X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHero } from '../components/PageHeader';
@@ -349,15 +353,14 @@ function CalcParam({ id, label, value, onChange, min, max, step, prefix, suffix,
   const hintId = `${id}-hint`;
 
   return (
-    <div className="rounded-2xl border border-border bg-background p-4">
+    <div className="px-4 py-4 sm:px-5 sm:py-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label htmlFor={`${id}-num`} className="text-sm font-bold text-heading">
           {label}
         </label>
         <div
-          className={`flex items-center overflow-hidden rounded-xl border bg-surface transition-colors focus-within:ring-2 focus-within:ring-primary/30 ${
-            error ? 'border-danger' : 'border-border focus-within:border-primary'
-          }`}
+          className={`flex items-center overflow-hidden rounded-xl border bg-surface transition-colors focus-within:ring-2 focus-within:ring-primary/30 ${error ? 'border-danger' : 'border-border focus-within:border-primary'
+            }`}
         >
           {prefix && <span className="pl-2.5 text-xs font-bold text-muted">{prefix}</span>}
           <input
@@ -369,7 +372,7 @@ function CalcParam({ id, label, value, onChange, min, max, step, prefix, suffix,
             onBlur={resetText}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : hint ? hintId : undefined}
-            className="h-9 w-28 bg-transparent px-2 text-right text-sm font-bold tabular-nums text-heading outline-none"
+            className="qc-inline-num qc-slashed-zero h-9 w-28 border-0 bg-transparent px-2 text-right text-sm font-bold tabular-nums text-heading outline-none focus:ring-0"
           />
           {suffix && <span className="pr-2.5 text-xs font-bold text-muted">{suffix}</span>}
         </div>
@@ -400,9 +403,11 @@ function CalcParam({ id, label, value, onChange, min, max, step, prefix, suffix,
 
 function CalcLayout({ inputs, results }: { inputs: ReactNode; results: ReactNode }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.92fr_1.08fr] lg:items-start">
-      <div className="space-y-4">{inputs}</div>
-      <div className="space-y-4">{results}</div>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-7">
+      <div className="divide-y divide-border/75 rounded-2xl border border-border bg-background/45 lg:col-span-5 dark:bg-[#041910]/45 [&>*:not(:has(input[type='range']))]:p-4 [&>*:not(:has(input[type='range']))]:sm:p-5">
+        {inputs}
+      </div>
+      <div className="space-y-4 lg:col-span-7">{results}</div>
     </div>
   );
 }
@@ -427,48 +432,73 @@ function ResultCard({
   assumptions: string[];
 }) {
   return (
-    <div className="rounded-card border border-primary/40 bg-primary-soft/60 p-5 sm:p-6">
-      <p className="text-xs font-bold uppercase tracking-wider text-brand-deep">{label}</p>
-      <p className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">{value}</p>
-      {sublabel && <p className="mt-1.5 text-sm leading-relaxed text-body">{sublabel}</p>}
+    <div className="space-y-4">
+      <div className="overflow-hidden rounded-[22px] border border-border bg-background/50 dark:bg-[#041910]/65">
+        {/* Tier 1: Primary Outcome Hero Figure */}
+        <div className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-brand-deep dark:text-primary">
+              {label}
+            </p>
+            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+              Indicative
+            </span>
+          </div>
 
-      {stats && stats.length > 0 && (
-        <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-          {stats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-border bg-surface p-3.5">
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">{stat.label}</dt>
-              <dd
-                className={`mt-1 font-display text-lg font-extrabold tabular-nums ${
-                  stat.tone === 'success'
+          <p className="type-kpi mt-2.5 text-heading">
+            {value}
+          </p>
+          {sublabel && <p className="mt-2.5 text-sm leading-relaxed text-body">{sublabel}</p>}
+        </div>
+
+        {/* Tier 2: Quiet Flat Hairline Metric Strip (Zero Nested Sub-Cards) */}
+        {stats && stats.length > 0 && (
+          <dl className="grid grid-cols-1 border-t border-border bg-surface/75 sm:grid-cols-2 sm:divide-x dark:bg-[#072b1c]/80">
+            {stats.map((stat, idx) => (
+              <div
+                key={stat.label}
+                className={`px-5 py-3.5 ${idx >= 2 ? 'border-t border-border' : idx === 1 ? 'border-t border-border sm:border-t-0' : ''}`}
+              >
+                <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
+                  {stat.label}
+                </dt>
+                <dd
+                  className={`qc-slashed-zero mt-1 font-display text-base font-extrabold tabular-nums sm:text-lg ${stat.tone === 'success'
                     ? 'text-success-text'
                     : stat.tone === 'warning'
                       ? 'text-warning-text'
                       : 'text-heading'
-                }`}
-              >
-                {stat.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+                    }`}
+                >
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
-      {children && <div className="mt-5 rounded-2xl border border-border bg-surface p-4">{children}</div>}
+        {/* Tier 3: Visualization & Quiet Utility Action Bar */}
+        {children && (
+          <div className="border-t border-border bg-surface p-4 sm:p-5">
+            {children}
+          </div>
+        )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        {print}
-        <p className="text-[11px] leading-relaxed text-muted">Estimates only — verify before acting.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/60 px-5 py-3">
+          {print}
+          <p className="text-[11px] leading-relaxed text-muted">Estimates only — verify before acting.</p>
+        </div>
       </div>
 
-      <details className="group mt-4 rounded-2xl border border-border bg-surface px-4 py-3">
+      <details className="group rounded-2xl border border-border bg-background/45 px-4 py-3">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-heading">
-          <Info className="h-4 w-4 shrink-0 text-brand-deep" aria-hidden="true" />
+          <Info className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           Assumptions and formula
           <ArrowRight className="ml-auto h-3.5 w-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>
         <div className="mt-3 space-y-2 border-t border-border pt-3 text-xs leading-relaxed text-body">
           <p className="font-bold text-heading">Formula</p>
-          <p className="rounded-lg bg-background px-3 py-2 font-medium">{formula}</p>
+          <p className="rounded-lg bg-surface px-3 py-2 font-mono text-[11px] text-heading">{formula}</p>
           <p className="font-bold text-heading">Assumptions</p>
           <ul className="list-disc space-y-1 pl-4">
             {assumptions.map((item) => (
@@ -495,11 +525,10 @@ function ChipButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex min-h-10 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors ${
-        active
-          ? 'border-navy bg-navy text-primary'
-          : 'border-border bg-surface text-body hover:border-primary hover:text-heading'
-      }`}
+      className={`inline-flex min-h-10 cursor-pointer items-center rounded-full border px-3.5 text-xs font-bold transition-colors ${active
+        ? 'border-[#072b1c] bg-[#072b1c] text-white dark:border-primary dark:bg-primary dark:text-white'
+        : 'border-border bg-surface text-body hover:border-primary hover:bg-primary-soft/60 hover:text-heading dark:hover:bg-[#0c3825]'
+        }`}
     >
       {children}
     </button>
@@ -576,7 +605,7 @@ function MotorPremiumEstimator({ kind }: { kind: 'car' | 'bike' }) {
             options={NCB_OPTIONS}
             hint="NCB applies to the own-damage portion of a comprehensive plan."
           />
-          <div className="rounded-2xl border border-border bg-background p-4">
+          <div>
             <p className="text-sm font-bold text-heading">Optional add-ons</p>
             <p className="mt-0.5 text-xs text-muted">Applied to comprehensive plans only; each add-on has conditions in the policy wording.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -791,11 +820,10 @@ function HealthCoverEstimator() {
             ]}
           />
           <div
-            className={`rounded-2xl border px-4 py-3 text-sm leading-relaxed ${
-              adequate
-                ? 'border-success/30 bg-success/5 text-body'
-                : 'border-warning/40 bg-warning/5 text-body'
-            }`}
+            className={`rounded-2xl border px-4 py-3 text-sm leading-relaxed ${adequate
+              ? 'border-success/30 bg-success/5 text-body'
+              : 'border-warning/40 bg-warning/5 text-body'
+              }`}
           >
             <span className="font-bold text-heading">{adequate ? 'Cover benchmark met. ' : 'Cover may be insufficient. '}</span>
             {adequate
@@ -907,7 +935,7 @@ function TermInsuranceCalculator() {
             prefix="₹"
             hint="Term plans, employer group cover or other life insurance already in force."
           />
-          <div className="rounded-2xl border border-border bg-background p-4">
+          <div>
             <Checkbox
               label="I use tobacco or nicotine products"
               checked={tobacco}
@@ -1164,7 +1192,7 @@ function Ded80DCalculator() {
             prefix="₹"
             hint={seniorParents ? 'Parents aged 60+: cap ₹50,000.' : 'Parents below 60: cap ₹25,000.'}
           />
-          <div className="rounded-2xl border border-border bg-background p-4">
+          <div>
             <Checkbox
               label="Parents are senior citizens (aged 60 or above)"
               checked={seniorParents}
@@ -1256,7 +1284,7 @@ function HraCalculator() {
           <CalcParam id="hra-basic" label="Annual basic + DA" value={annualBasic} onChange={setAnnualBasic} min={100000} max={20000000} step={25000} prefix="₹" />
           <CalcParam id="hra-rec" label="Annual HRA received" value={annualHra} onChange={setAnnualHra} min={0} max={10000000} step={10000} prefix="₹" />
           <CalcParam id="hra-rent" label="Annual rent paid" value={annualRent} onChange={setAnnualRent} min={0} max={10000000} step={12000} prefix="₹" />
-          <div className="rounded-2xl border border-border bg-background p-4">
+          <div>
             <Checkbox
               label="I live in a metro city (Delhi, Mumbai, Kolkata, Chennai)"
               checked={metro}
@@ -1849,8 +1877,8 @@ function RentReceiptTool() {
         </div>
       }
       results={
-        <div className="rounded-card border border-primary/40 bg-primary-soft/60 p-5 sm:p-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-deep">Receipt preview</p>
+        <div className="rounded-card border border-border bg-background/75 p-5 sm:p-6 dark:bg-[#0c3825]/60">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-deep dark:text-primary">Receipt preview</p>
           <div className="mt-3 rounded-2xl border border-border bg-surface p-4 text-sm text-body">
             <p className="font-display text-base font-extrabold text-heading">RENT RECEIPT — {rentMonth.trim() || 'Period'}</p>
             <p className="mt-2">
@@ -1866,7 +1894,7 @@ function RentReceiptTool() {
             <button
               type="button"
               onClick={printReceipt}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-button bg-navy px-4 text-sm font-bold text-primary transition-colors hover:bg-navy-secondary"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white transition-colors hover:bg-primary-hover"
             >
               <PrinterIcon />
               Print / Save PDF Receipt
@@ -1985,8 +2013,8 @@ function InvoiceTool() {
         </div>
       }
       results={
-        <div className="rounded-card border border-primary/40 bg-primary-soft/60 p-5 sm:p-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand-deep">Invoice preview</p>
+        <div className="rounded-card border border-border bg-background/75 p-5 sm:p-6 dark:bg-[#0c3825]/60">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-deep dark:text-primary">Invoice preview</p>
           <div className="mt-3 rounded-2xl border border-border bg-surface p-4 text-sm text-body">
             <p className="font-display text-base font-extrabold text-heading">TAX INVOICE PREVIEW</p>
             <dl className="mt-2 space-y-1.5">
@@ -2000,15 +2028,15 @@ function InvoiceTool() {
               </div>
               <div className="flex justify-between gap-3 border-t border-border pt-2">
                 <dt className="text-muted">Taxable value</dt>
-                <dd className="font-semibold tabular-nums text-heading">{baseValid ? formatInr(baseValue) : '₹—'}</dd>
+                <dd className="qc-slashed-zero font-semibold tabular-nums text-heading">{baseValid ? formatInr(baseValue) : '₹—'}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">GST ({gstPct}%)</dt>
-                <dd className="font-semibold tabular-nums text-heading">{formatInr(gstAmount)}</dd>
+                <dd className="qc-slashed-zero font-semibold tabular-nums text-heading">{formatInr(gstAmount)}</dd>
               </div>
               <div className="flex justify-between gap-3 border-t border-border pt-2 font-display text-base font-extrabold text-heading">
                 <dt>Total payable</dt>
-                <dd className="tabular-nums">{formatInr(total)}</dd>
+                <dd className="qc-slashed-zero tabular-nums">{formatInr(total)}</dd>
               </div>
             </dl>
           </div>
@@ -2016,7 +2044,7 @@ function InvoiceTool() {
             <button
               type="button"
               onClick={printInvoice}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-button bg-navy px-4 text-sm font-bold text-primary transition-colors hover:bg-navy-secondary"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white transition-colors hover:bg-primary-hover"
             >
               <PrinterIcon />
               Print / Save PDF Invoice
@@ -2038,9 +2066,13 @@ function InvoiceTool() {
 /* -------------------------------------------------------------------------- */
 
 export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) => void }) {
+  const pageRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'All' | CalcCategory>('All');
   const [activeId, setActiveId] = useState<ActiveId>('car-premium');
+
+  useSubpageScrollMotion(pageRef);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -2071,7 +2103,7 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
   };
 
   return (
-    <div className="pb-4">
+    <div ref={pageRef} className="pb-6">
       <PageHero
         eyebrow="Calculators & planning tools"
         title="Calculators that make cover and money easier to plan"
@@ -2092,86 +2124,149 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
           >
             Read planning guides
           </PrimaryButton>
+          <OutlineButton
+            onClick={() => {
+              document.getElementById('calculator-workspace')?.scrollIntoView({
+                behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                block: 'start',
+              });
+            }}
+          >
+            Open active calculator
+          </OutlineButton>
         </div>
       </PageHero>
 
-      <div className="w-full space-y-14 px-4 py-12 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-16">
-        {/* Directory */}
-        <section aria-labelledby="calculator-directory-heading">
-          <SectionHeading
-            id="calculator-directory-heading"
-            eyebrow="Calculator directory"
-            title="Find a calculator"
-            description="Search by name or topic, or filter by category. Select a card to open the calculator below — results update as you move each slider."
-          />
-
-          <div className="mt-6 space-y-4">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search calculators — e.g. SIP, term, 80D, EMI"
-                aria-label="Search calculators"
-                className="min-h-12 w-full rounded-2xl border border-border bg-surface pl-11 pr-4 text-sm font-medium text-heading shadow-card placeholder:font-normal placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter calculators by category">
-              {(['All', ...CALC_CATEGORIES] as const).map((cat) => (
-                <ChipButton key={cat} active={category === cat} onClick={() => setCategory(cat)}>
-                  {cat}
-                  <span className="ml-1.5 opacity-70">
-                    {cat === 'All' ? CALCULATORS.length : CALCULATORS.filter((c) => c.category === cat).length}
-                  </span>
-                </ChipButton>
-              ))}
-            </div>
-            <p className="text-xs font-semibold text-muted" aria-live="polite">
+      <div className="w-full space-y-10 px-4 py-10 sm:px-6 lg:px-10 xl:px-14 2xl:px-16 lg:py-12">
+        {/* Strict 12-Column Directory Bar + Exact Divisor Pill Grid */}
+        <section aria-labelledby="calculator-directory-heading" className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
+            <SectionHeading
+              id="calculator-directory-heading"
+              eyebrow="Calculator directory"
+              title="Find a calculator"
+              description="Search or filter across the 12-column index below — your interactive workbench occupies the 5 / 7 workspace beneath."
+              className="mb-0 lg:col-span-8"
+            />
+            <p
+              className="qc-slashed-zero text-xs font-bold tabular-nums text-muted lg:col-span-4 lg:text-right"
+              aria-live="polite"
+            >
               Showing {filtered.length} of {CALCULATORS.length} calculators
               {category !== 'All' ? ` in ${category}` : ''}
               {query.trim() ? ` for “${query.trim()}”` : ''}.
             </p>
           </div>
 
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center">
+            <div className="relative lg:col-span-4">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search calculators — e.g. SIP, term, 80D, EMI"
+                aria-label="Search calculators"
+                className="h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-9 text-sm font-medium text-heading shadow-xs placeholder:font-normal placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search query"
+                  className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted hover:text-heading"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div
+              className="flex flex-wrap items-center gap-2 lg:col-span-8 lg:justify-end"
+              role="group"
+              aria-label="Filter calculators by category"
+            >
+              {(['All', ...CALC_CATEGORIES] as const).map((cat) => (
+                <ChipButton key={cat} active={category === cat} onClick={() => setCategory(cat)}>
+                  {cat}
+                  <span className="ml-1.5 opacity-75 qc-slashed-zero tabular-nums">
+                    {cat === 'All' ? CALCULATORS.length : CALCULATORS.filter((c) => c.category === cat).length}
+                  </span>
+                </ChipButton>
+              ))}
+              {filtersActive && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex min-h-10 cursor-pointer items-center rounded-full px-3 text-xs font-bold text-brand-deep underline-offset-4 hover:underline dark:text-primary"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          </div>
+
           {filtered.length === 0 ? (
             <EmptyState
-              className="mt-6"
               icon={Search}
               title="No calculators match those filters"
               description="Try a shorter search term or clear the category filter."
               action={<OutlineButton onClick={clearFilters}>Clear filters</OutlineButton>}
             />
           ) : (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((calc) => {
+            <div className="gsap-stagger-group grid grid-cols-2 gap-2.5 sm:grid-cols-6 lg:grid-cols-12">
+              {filtered.map((calc, index) => {
                 const Icon = calc.icon;
                 const active = activeId === calc.id;
+                const colSpanClass =
+                  filtered.length === 14
+                    ? index < 8
+                      ? 'col-span-1 sm:col-span-3 lg:col-span-3'
+                      : 'col-span-1 sm:col-span-2 lg:col-span-2'
+                    : filtered.length === 1
+                      ? 'col-span-2 sm:col-span-6 lg:col-span-12'
+                      : filtered.length === 2
+                        ? 'col-span-1 sm:col-span-3 lg:col-span-6'
+                        : filtered.length === 3
+                          ? 'col-span-1 sm:col-span-2 lg:col-span-4'
+                          : filtered.length === 4
+                            ? 'col-span-1 sm:col-span-3 lg:col-span-3'
+                            : 'col-span-1 sm:col-span-3 lg:col-span-4';
+
                 return (
                   <button
                     key={calc.id}
                     type="button"
                     aria-pressed={active}
                     onClick={() => select(calc.id)}
-                    className={`group flex h-full cursor-pointer flex-col rounded-card border p-5 text-left transition-colors ${
+                    className={`${colSpanClass} gsap-stagger-item group relative flex cursor-pointer flex-col justify-between gap-2.5 rounded-2xl border p-3.5 text-left transition-all duration-150 ${
                       active
-                        ? 'border-primary bg-primary-soft/70 shadow-card'
-                        : 'border-border bg-surface hover:border-primary/70 hover:bg-primary-soft/30'
+                        ? 'border-[#072b1c] bg-[#072b1c] text-white shadow-[var(--shadow-navy)] dark:border-primary dark:bg-[#0c3825]'
+                        : 'border-border bg-surface hover:border-primary/65 hover:bg-primary-soft/30 dark:hover:bg-[#0c3825]/80'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/50 bg-primary-soft text-brand-deep">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${active
+                          ? 'bg-primary text-white'
+                          : 'bg-primary-soft text-brand-deep dark:bg-[#0c3825] dark:text-[#f29a63]'
+                          }`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-bold text-body">
-                        {calc.category}
-                      </span>
+                      {active ? (
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#f29a63]" aria-hidden="true" />
+                      ) : (
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
+                          {calc.category.split(' ')[0]}
+                        </span>
+                      )}
                     </div>
-                    <span className="mt-3 font-display text-base font-extrabold leading-snug text-heading">{calc.title}</span>
-                    <span className="mt-1.5 flex-1 text-sm leading-relaxed text-body">{calc.description}</span>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-heading">
-                      {active ? 'Open below' : 'Open calculator'}
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    <span
+                      className={`font-display text-xs font-extrabold leading-snug ${active ? 'text-white' : 'text-heading'
+                        }`}
+                    >
+                      {calc.title}
                     </span>
                   </button>
                 );
@@ -2179,23 +2274,17 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
             </div>
           )}
 
-          {filtersActive && (
-            <div className="mt-4">
-              <OutlineButton size="sm" onClick={clearFilters}>
-                Reset search and filters
-              </OutlineButton>
+          {/* 12-Column Aligned Everyday Tools Row */}
+          <div className="grid grid-cols-1 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3.5 sm:px-5 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <h3 className="font-display text-sm font-extrabold text-heading">Everyday tools</h3>
+              <p className="text-xs text-muted">BMI screening check, printable rent receipt &amp; GST invoice builder.</p>
             </div>
-          )}
-
-          {/* Everyday tools */}
-          <div className="mt-10 rounded-card border border-border bg-surface p-5 sm:p-6">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <h3 className="font-display text-lg font-extrabold text-heading">Everyday tools</h3>
-                <p className="mt-1 text-sm text-body">Quick utilities kept alongside the calculators: BMI check, rent receipt and invoice generator.</p>
-              </div>
-            </div>
-            <div role="tablist" aria-label="Everyday tools" className="mt-4 flex flex-wrap gap-2">
+            <div
+              role="tablist"
+              aria-label="Everyday tools"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:col-span-7"
+            >
               {TOOLS.map((tool) => {
                 const Icon = tool.icon;
                 const active = activeId === tool.id;
@@ -2208,14 +2297,13 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
                     aria-selected={active}
                     aria-controls="calculator-workspace"
                     onClick={() => select(tool.id)}
-                    className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-bold transition-colors ${
-                      active
-                        ? 'border-navy bg-navy text-primary'
-                        : 'border-border bg-background text-body hover:border-primary hover:text-heading'
-                    }`}
+                    className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 text-xs font-bold transition-colors ${active
+                      ? 'border-[#072b1c] bg-[#072b1c] text-white dark:border-primary dark:bg-[#0c3825]'
+                      : 'border-border bg-background text-body hover:border-primary hover:text-heading'
+                      }`}
                   >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    {tool.title}
+                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#f29a63]' : 'text-primary'}`} aria-hidden="true" />
+                    <span>{tool.title}</span>
                   </button>
                 );
               })}
@@ -2223,15 +2311,20 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
           </div>
         </section>
 
-        {/* Workspace */}
+        {/* Full-Width 12-Column Calculator Workbench (5 / 7 Split) */}
         <section
           id="calculator-workspace"
           aria-labelledby="calculator-workspace-heading"
-          className="scroll-mt-28 rounded-card border border-border bg-surface p-5 shadow-card sm:p-7 lg:p-8"
+          className="gsap-workbench-stage relative scroll-mt-24 overflow-hidden rounded-[28px] border border-border bg-surface p-5 shadow-card sm:p-8"
         >
-          <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-start">
-            <div className="flex items-start gap-3.5">
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary/50 bg-primary-soft text-brand-deep">
+          <div
+            aria-hidden="true"
+            className="gsap-scroll-rule pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left bg-primary"
+            style={{ transform: 'scaleX(0)' }}
+          />
+          <div className="grid grid-cols-1 gap-4 border-b border-border pb-5 lg:grid-cols-12 lg:items-center">
+            <div className="flex items-start gap-4 lg:col-span-9">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-[var(--shadow-primary)]">
                 {activeCalc ? (
                   <activeCalc.icon className="h-6 w-6" aria-hidden="true" />
                 ) : (
@@ -2242,18 +2335,32 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
                 )}
               </span>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-brand-deep">
+                <span className="type-overline inline-flex items-center rounded-full border border-primary/35 bg-primary-soft px-2.5 py-0.5 text-brand-deep dark:bg-[#0c3825] dark:text-[#f29a63]">
                   {activeCalc ? activeCalc.category : 'Everyday tool'}
-                </p>
-                <h2 id="calculator-workspace-heading" className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-heading">
+                </span>
+                <h2
+                  id="calculator-workspace-heading"
+                  className="mt-1.5 font-display text-[clamp(1.375rem,2.2vw,1.75rem)] font-extrabold leading-[1.18] tracking-[-0.025em] text-heading"
+                >
                   {activeMeta.title}
                 </h2>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-body">{activeMeta.description}</p>
               </div>
             </div>
+            <div className="flex lg:col-span-3 lg:justify-end">
+              <span className="rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] font-bold text-muted">
+                5 / 7 GRID · LIVE FORMULA
+              </span>
+            </div>
           </div>
 
-          <div className="mt-6">
+          <motion.div
+            key={activeId}
+            initial={reducedMotion ? false : { y: 8 }}
+            animate={reducedMotion ? undefined : { y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6"
+          >
             {activeId === 'car-premium' && <MotorPremiumEstimator kind="car" />}
             {activeId === 'bike-premium' && <MotorPremiumEstimator kind="bike" />}
             {activeId === 'health-cover' && <HealthCoverEstimator />}
@@ -2271,12 +2378,12 @@ export function CalculatorsPage({ onNavigate }: { onNavigate?: (r: PageRoute) =>
             {activeId === 'bmi' && <BmiTool />}
             {activeId === 'rent' && <RentReceiptTool />}
             {activeId === 'invoice' && <InvoiceTool />}
-          </div>
+          </motion.div>
         </section>
 
         {/* Disclaimer */}
         <BentoCard padding="md" className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/50 bg-primary-soft text-brand-deep">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/50 bg-primary-soft text-brand-deep dark:bg-[#0c3825] dark:text-primary">
             <Info className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="text-xs leading-relaxed text-body">
