@@ -21,7 +21,7 @@ export class CustomersService {
   list(search?: string, page = 1, pageSize = 25) {
     const skip = Math.max(0, (page - 1) * pageSize);
     const where = search
-      ? { OR: [{ fullName: { contains: search, mode: 'insensitive' as const } }, { city: { contains: search, mode: 'insensitive' as const } }, { user: { phone: { contains: search } } }] }
+      ? { OR: [{ fullName: { contains: search } }, { city: { contains: search } }, { user: { phone: { contains: search } } }] }
       : {};
     return this.prisma.customer.findMany({
       where,

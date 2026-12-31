@@ -145,7 +145,7 @@ export class AuthService {
     const user = await this.prisma.user.findFirst({
       where: {
         OR: [
-          { email: { equals: trimmed, mode: 'insensitive' } },
+          { email: { equals: trimmed } },
           { phone: trimmed },
         ],
       },
