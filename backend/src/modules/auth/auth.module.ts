@@ -61,7 +61,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
-  ) {}
+  ) { }
 
   async requestCustomerOtp(phone: string, ipAddress?: string) {
     const windowStart = new Date(Date.now() - 10 * 60 * 1000);
@@ -251,7 +251,7 @@ export class AuthService {
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private readonly auth: AuthService) { }
 
   @Post('otp/request')
   requestOtp(@Body() dto: RequestOtpDto, @Req() req: Request) {
@@ -321,4 +321,4 @@ export class AuthController {
   providers: [AuthService],
   exports: [JwtModule, AuthService],
 })
-export class AuthModule {}
+export class AuthModule { }
