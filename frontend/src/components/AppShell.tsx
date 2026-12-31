@@ -352,6 +352,7 @@ export function AppHeader({
                 {langOpen && (
                   <div
                     id="lang-popover"
+                    data-no-translate
                     className="fixed inset-x-4 top-[124px] z-50 w-auto space-y-2.5 rounded-card border border-border bg-surface p-3 shadow-dialog sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72"
                   >
                     <p className="px-1 text-xs font-bold text-heading">{copy.selectLanguageTitle}</p>

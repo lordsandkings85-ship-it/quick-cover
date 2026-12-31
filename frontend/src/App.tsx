@@ -6,6 +6,7 @@ import { DashboardSkeleton, GlobalLoader } from './components/three/GlobalLoader
 import { ToastContainer } from './components/three/ToastContainer';
 import { ScrollProgressBar } from './components/motion/GsapMotion';
 import { CookieConsent } from './components/ui';
+import { FullSiteTranslator } from './components/FullSiteTranslator';
 import { StaffAuthGate, type StaffPortalKind, type StaffSession } from './components/StaffAuthGate';
 import { QuoteRequest } from './lib/types';
 import { LoginModal, QuoteModal, BackToTopButton } from './components/Modals';
@@ -665,6 +666,7 @@ export function App() {
           progress={loaderProgress}
         />
         <QuickCoverPreloader active={showIntro} onComplete={handleIntroComplete} />
+        <FullSiteTranslator />
         <ToastContainer />
         <CookieConsent />
 

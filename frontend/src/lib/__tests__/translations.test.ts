@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES_14 } from '../../data/extendedFeatures';
+import { shouldTranslateText } from '../../components/FullSiteTranslator';
 import { getCopy, hasLocalizedCopy, translateUiLabel } from '../translations';
 
 describe('14-language i18n translations', () => {
@@ -22,5 +23,15 @@ describe('14-language i18n translations', () => {
     expect(translateUiLabel('Claims', 'HI')).toBe('क्लेम');
     expect(translateUiLabel('Claims', 'TA')).toBe('கோரிக்கைகள்');
     expect(translateUiLabel('Claims', 'UR')).toBe('کلیمز');
+  });
+
+  it('filters non-translatable tokens in FullSiteTranslator', () => {
+    expect(shouldTranslateText('Explore insurance solutions')).toBe(true);
+    expect(shouldTranslateText('₹12,500')).toBe(false);
+    expect(shouldTranslateText('support@quickcover.example')).toBe(false);
+    expect(shouldTranslateText('https://example.com')).toBe(false);
+    expect(shouldTranslateText('QuickCover')).toBe(false);
+    expect(shouldTranslateText('IDV')).toBe(false);
+    expect(shouldTranslateText('बीमा देखें')).toBe(false);
   });
 });
