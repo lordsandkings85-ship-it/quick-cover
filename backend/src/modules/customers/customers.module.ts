@@ -16,7 +16,7 @@ class UpdateCustomerDto {
 
 @Injectable()
 export class CustomersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   list(search?: string, page = 1, pageSize = 25) {
     const skip = Math.max(0, (page - 1) * pageSize);
@@ -74,7 +74,7 @@ export class CustomersService {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('customers')
 export class CustomersController {
-  constructor(private readonly customers: CustomersService) {}
+  constructor(private readonly customers: CustomersService) { }
 
   @Get('me')
   me(@Req() req: any) {
@@ -106,4 +106,4 @@ export class CustomersController {
 }
 
 @Module({ imports: [AuthModule], controllers: [CustomersController], providers: [CustomersService] })
-export class CustomersModule {}
+export class CustomersModule { }
