@@ -3,6 +3,7 @@ import { Breadcrumb, type BreadcrumbItem } from './ui/Navigation';
 import { TextDecode } from './motion/MotionPrimitives';
 import { usePageHeroParallax } from './motion/GsapMotion';
 import { useUiStore } from '../lib/uiStore';
+import { translateUiLabel } from '../lib/translations';
 
 const LazyDotGrid = lazy(() => import('./react-bits/DotGrid'));
 
@@ -32,8 +33,13 @@ export function PageHeader({
 }: PageHeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const theme = useUiStore((s) => s.theme);
+  const languageCode = useUiStore((s) => s.languageCode);
   const isDark = theme === 'dark';
   usePageHeroParallax(heroRef);
+  const localizedBreadcrumbs = breadcrumbs?.map((b) => ({
+    ...b,
+    label: translateUiLabel(b.label, languageCode),
+  }));
 
   return (
     <section ref={heroRef} id="page-hero" className="relative isolate overflow-hidden border-b border-border bg-surface">
@@ -70,7 +76,7 @@ export function PageHeader({
         </div>
       )}
       <div className="relative z-10 w-full px-4 py-8 sm:px-6 sm:py-10 lg:px-10 lg:py-12 xl:px-14 2xl:px-16">
-        {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} className="mb-4" />}
+        {localizedBreadcrumbs && localizedBreadcrumbs.length > 0 && <Breadcrumb items={localizedBreadcrumbs} className="mb-4" />}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="lg:col-span-8">
             <div className="mb-3 flex flex-wrap items-center gap-2.5">

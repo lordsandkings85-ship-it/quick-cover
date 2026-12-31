@@ -242,14 +242,27 @@ export function App() {
     };
   });
   const [activeTab, setActiveTab] = useState<ProductTabId>('car');
-  const [language, setLanguage] = useState<LanguageOption>(LANGUAGES_14[0]);
   const [quoteRequest, setQuoteRequest] = useState<QuoteRequest | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [customerToken, setCustomerToken] = useState<string | undefined>(undefined);
   const [staffSessions, setStaffSessions] = useState<Partial<Record<StaffPortalKind, StaffSession>>>({});
   const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntroForUrl());
-  const { loaderActive, loaderVariant, loaderMessage, loaderProgress, showLoader, hideLoader, intendedRedirect, setIntendedRedirect, pushToast } =
-    useUiStore();
+  const {
+    languageCode,
+    setLanguageCode,
+    loaderActive,
+    loaderVariant,
+    loaderMessage,
+    loaderProgress,
+    showLoader,
+    hideLoader,
+    intendedRedirect,
+    setIntendedRedirect,
+    pushToast,
+  } = useUiStore();
+  const language: LanguageOption =
+    LANGUAGES_14.find((l) => l.code === languageCode) ?? LANGUAGES_14[0];
+  const setLanguage = (next: LanguageOption) => setLanguageCode(next.code, next.rtl);
 
   const handleIntroComplete = () => {
     setShowIntro(false);

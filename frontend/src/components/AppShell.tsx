@@ -36,7 +36,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { LANGUAGES_14, LanguageOption } from '../data/extendedFeatures';
-import { hasLocalizedCopy } from '../lib/translations';
+import { hasLocalizedCopy, translateUiLabel, useCopy } from '../lib/translations';
 import { useUiStore } from '../lib/uiStore';
 import { QuickCoverLogo } from './QuickCoverLogo';
 import { PrimaryButton } from './ui/Button';
@@ -210,6 +210,7 @@ export function AppHeader({
   const [highContrast, setHighContrast] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { theme, toggleTheme } = useUiStore();
+  const copy = useCopy();
   const langRootRef = useRef<HTMLDivElement>(null);
   const a11yRootRef = useRef<HTMLDivElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
@@ -223,6 +224,7 @@ export function AppHeader({
   }, [highContrast]);
 
   useEffect(() => {
+    document.documentElement.lang = language.code.toLowerCase();
     document.documentElement.dir = language.rtl ? 'rtl' : 'ltr';
   }, [language]);
 
@@ -269,16 +271,24 @@ export function AppHeader({
     setMobileOpen(false);
   };
 
+  const localizedMegaGroups: MegaMenuGroup[] = INSURANCE_MEGA_GROUPS.map((group) => ({
+    ...group,
+    links: group.links.map((link) => ({
+      ...link,
+      label: translateUiLabel(link.label, language.code),
+    })),
+  }));
+
   const mobileItems: MobileNavItem[] = [
-    { id: 'home', label: 'Home', icon: HomeIcon, active: route === 'home', onClick: () => go('home') },
-    { id: 'insurance', label: 'Insurance', icon: LayoutGrid, active: route === 'insurance', onClick: () => go('insurance') },
-    { id: 'claims', label: 'Claims', icon: FileCheck2, active: route === 'claims', onClick: () => go('claims') },
-    { id: 'trackClaim', label: 'Track Claim', icon: Shield, active: route === 'trackClaim', onClick: () => go('trackClaim') },
-    { id: 'calculators', label: 'Calculators', icon: Calculator, active: route === 'calculators', onClick: () => go('calculators') },
-    { id: 'resources', label: 'Resources', icon: BookOpen, active: route === 'resources' || route === 'glossary', onClick: () => go('resources') },
-    { id: 'about', label: 'About', icon: BookMarked, active: route === 'about', onClick: () => go('about') },
+    { id: 'home', label: copy.navHome, icon: HomeIcon, active: route === 'home', onClick: () => go('home') },
+    { id: 'insurance', label: copy.navInsurance, icon: LayoutGrid, active: route === 'insurance', onClick: () => go('insurance') },
+    { id: 'claims', label: copy.navClaims, icon: FileCheck2, active: route === 'claims', onClick: () => go('claims') },
+    { id: 'trackClaim', label: copy.trackClaim, icon: Shield, active: route === 'trackClaim', onClick: () => go('trackClaim') },
+    { id: 'calculators', label: copy.navCalculators, icon: Calculator, active: route === 'calculators', onClick: () => go('calculators') },
+    { id: 'resources', label: copy.navResources, icon: BookOpen, active: route === 'resources' || route === 'glossary', onClick: () => go('resources') },
+    { id: 'about', label: copy.navAbout, icon: BookMarked, active: route === 'about', onClick: () => go('about') },
     ...(signedInUser
-      ? [{ id: 'portal', label: 'My Policies', icon: UserCircle2, active: route === 'portal', onClick: () => go('portal') }]
+      ? [{ id: 'portal', label: copy.myPolicies, icon: UserCircle2, active: route === 'portal', onClick: () => go('portal') }]
       : []),
   ];
 
@@ -310,7 +320,7 @@ export function AppHeader({
           <div className="flex min-h-11 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-16">
             <div className="hidden items-center gap-3 md:flex">
               <button type="button" onClick={() => go('utilities')} className="inline-flex min-h-11 cursor-pointer items-center font-medium transition-colors hover:text-heading">
-                Free Vehicle Checks
+                {copy.freeVehicleChecks}
               </button>
             </div>
 
@@ -344,21 +354,21 @@ export function AppHeader({
                     id="lang-popover"
                     className="fixed inset-x-4 top-[124px] z-50 w-auto space-y-2.5 rounded-card border border-border bg-surface p-3 shadow-dialog sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72"
                   >
-                    <p className="px-1 text-xs font-bold text-heading">Select Preferred Language (14)</p>
+                    <p className="px-1 text-xs font-bold text-heading">{copy.selectLanguageTitle}</p>
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" aria-hidden="true" />
                       <input
                         type="search"
                         value={langQuery}
                         onChange={(e) => setLangQuery(e.target.value)}
-                        placeholder="Search language..."
+                        placeholder={copy.searchLanguage}
                         aria-label="Search language"
                         className="min-h-11 w-full rounded-xl border border-border bg-background pl-8 pr-3 text-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
                       />
                     </div>
                     <div className="grid max-h-56 grid-cols-1 gap-1 overflow-y-auto">
                       {filteredLangs.length === 0 ? (
-                        <p className="py-3 text-center text-xs text-muted">No language found. Try &ldquo;Hindi&rdquo; or &ldquo;Tamil&rdquo;.</p>
+                        <p className="py-3 text-center text-xs text-muted">{copy.noLanguageFound}</p>
                       ) : (
                         filteredLangs.map((l) => {
                           const translated = hasLocalizedCopy(l.code);
@@ -407,7 +417,7 @@ export function AppHeader({
                 ) : (
                   <Moon className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 )}
-                <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+                <span className="hidden sm:inline">{theme === 'dark' ? copy.light : copy.dark}</span>
               </button>
 
               {/* Accessibility controls */}
@@ -429,8 +439,8 @@ export function AppHeader({
                   className="inline-flex h-11 cursor-pointer items-center gap-1 font-semibold transition-colors hover:text-heading"
                 >
                   <Eye className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="hidden sm:inline">Accessibility</span>
-                  <span className="sm:hidden">Display</span>
+                  <span className="hidden sm:inline">{copy.accessibility}</span>
+                  <span className="sm:hidden">{copy.display}</span>
                   <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 {a11yOpen && (
@@ -438,7 +448,7 @@ export function AppHeader({
                     id="a11y-popover"
                     className="fixed inset-x-4 top-[124px] z-50 w-auto space-y-2 rounded-card border border-border bg-surface p-3 shadow-dialog sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-60"
                   >
-                    <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-muted">Display controls</p>
+                    <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-muted">{copy.displayControls}</p>
                     <button
                       type="button"
                       aria-pressed={largeText}
@@ -451,7 +461,7 @@ export function AppHeader({
                       )}
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Type className="h-3.5 w-3.5" aria-hidden="true" /> Larger Text
+                        <Type className="h-3.5 w-3.5" aria-hidden="true" /> {copy.largerText}
                       </span>
                       <span>{largeText ? 'ON' : 'OFF'}</span>
                     </button>
@@ -467,7 +477,7 @@ export function AppHeader({
                       )}
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Contrast className="h-3.5 w-3.5" aria-hidden="true" /> High Contrast
+                        <Contrast className="h-3.5 w-3.5" aria-hidden="true" /> {copy.highContrast}
                       </span>
                       <span>{highContrast ? 'ON' : 'OFF'}</span>
                     </button>
@@ -505,12 +515,12 @@ export function AppHeader({
               onClick={() => go('home')}
               className={navPillClass(route === 'home')}
             >
-              Home
+              {copy.navHome}
             </button>
             <MegaMenu
               id="insurance-mega"
-              label="Insurance"
-              groups={INSURANCE_MEGA_GROUPS}
+              label={copy.navInsurance}
+              groups={localizedMegaGroups}
               active={route === 'insurance'}
               footer={
                 <>
@@ -521,7 +531,7 @@ export function AppHeader({
                     href="#/insurance"
                     className="inline-flex items-center gap-1 font-bold text-heading transition-colors hover:text-brand-deep"
                   >
-                    View all insurance
+                    {copy.viewAllInsurance}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </>
@@ -537,7 +547,7 @@ export function AppHeader({
                   onClick={() => go(item.id)}
                   className={navPillClass(active)}
                 >
-                  {item.label}
+                  {translateUiLabel(item.label, language.code)}
                 </button>
               );
             })}
@@ -552,7 +562,7 @@ export function AppHeader({
               className="hidden h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold text-body transition-colors hover:bg-primary-soft hover:text-heading lg:inline-flex xl:px-3"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden xl:inline">Renew Policy</span>
+              <span className="hidden xl:inline">{copy.renewPolicy}</span>
             </button>
 
             <button
@@ -569,7 +579,7 @@ export function AppHeader({
               )}
             >
               <Shield className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden xl:inline">Track Claim</span>
+              <span className="hidden xl:inline">{copy.trackClaim}</span>
             </button>
 
             {signedInUser ? (
@@ -581,7 +591,7 @@ export function AppHeader({
                 className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-navy px-3 text-[13px] font-bold text-primary transition-colors hover:bg-navy-secondary xl:px-4"
               >
                 <UserCircle2 className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden xl:inline">My Policies</span>
+                <span className="hidden xl:inline">{copy.myPolicies}</span>
               </button>
             ) : (
               <button
@@ -591,13 +601,13 @@ export function AppHeader({
                 className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-[13px] font-bold text-heading transition-colors hover:border-primary hover:bg-primary-soft xl:px-4"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden xl:inline">Login</span>
+                <span className="hidden xl:inline">{copy.login}</span>
               </button>
             )}
 
             <div className="hidden sm:block">
               <PrimaryButton size="sm" onClick={onGetQuote} rightIcon={<ArrowRight className="h-4 w-4" />}>
-                <span className="whitespace-nowrap">Get a Quote</span>
+                <span className="whitespace-nowrap">{copy.getQuote}</span>
               </PrimaryButton>
             </div>
 
@@ -667,6 +677,14 @@ const footerLinkClass =
   'inline-flex min-h-11 cursor-pointer items-center break-words text-left text-[13px] text-[#8ea99b] transition-colors hover:text-[#f29a63] sm:min-h-0 sm:py-1';
 
 export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
+  const languageCode = useUiStore((s) => s.languageCode);
+  const copy = useCopy();
+  const columnTitleMap: Record<string, string> = {
+    Insurance: copy.footerInsurance,
+    Support: copy.footerSupport,
+    Company: copy.footerCompany,
+    Resources: copy.footerResources,
+  };
   return (
     <footer className="mt-auto border-t border-[#17523a] bg-navy text-[#c6d6cd]">
       <div className="w-full px-4 py-12 sm:px-6 lg:px-10 lg:py-14 xl:px-14 2xl:px-16">
@@ -685,12 +703,12 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
               </span>
             </button>
             <p className="max-w-xl text-sm leading-relaxed text-[#8ea99b]">
-              Insurance that is easy to understand, simple to manage and designed around what matters most.
+              {copy.footerTagline}
             </p>
           </div>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#17523a] bg-navy-secondary px-3 py-1.5 text-xs font-medium text-[#c6d6cd]">
             <Shield className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            Demonstration insurance platform
+            {copy.demoPlatform}
           </span>
         </div>
 
@@ -698,13 +716,13 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
         <div className="grid grid-cols-1 gap-x-6 gap-y-8 pb-10 pt-8 sm:grid-cols-2 lg:grid-cols-4">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.title} className="min-w-0">
-              <h3 className="mb-3 font-display text-xs font-semibold text-white">{col.title}</h3>
+              <h3 className="mb-3 font-display text-xs font-semibold text-white">{columnTitleMap[col.title] ?? col.title}</h3>
               <ul className="flex flex-col">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     {link.href ? (
                       <a href={link.href} className={cx(footerLinkClass, 'break-words')}>
-                        {link.label}
+                        {translateUiLabel(link.label, languageCode)}
                       </a>
                     ) : (
                       <button
@@ -715,7 +733,7 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
                         }}
                         className={footerLinkClass}
                       >
-                        {link.label}
+                        {translateUiLabel(link.label, languageCode)}
                       </button>
                     )}
                   </li>
@@ -769,7 +787,7 @@ export function AppFooter({ onNavigate, onRenewPolicy }: AppFooterProps) {
             </span>
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 QuickCover Insurance. Protection made simple.</p>
+            <p>{copy.footerCopyright}</p>
             <p>Social icons link to external platform homepages until official profiles are verified.</p>
           </div>
         </div>

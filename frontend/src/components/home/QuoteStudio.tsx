@@ -309,9 +309,24 @@ export function QuoteStudio({
     [isMotor, isNewVehicle, isRenewal, vehicleReg],
   );
 
+  const tabLabelMap: Record<string, string> = {
+    car: copy.tabCar,
+    bike: copy.tabBike,
+    health: copy.tabHealth,
+    life: copy.tabLife,
+    travel: copy.tabTravel,
+    home: copy.tabHome,
+    business: copy.tabBusiness,
+  };
+
   const tabItems: TabItem[] = useMemo(
-    () => PRODUCT_TABS.map((tab) => ({ id: tab.id, label: tab.label, icon: TAB_ICONS[tab.id] })),
-    [],
+    () =>
+      PRODUCT_TABS.map((tab) => ({
+        id: tab.id,
+        label: tabLabelMap[tab.id] ?? tab.label,
+        icon: TAB_ICONS[tab.id],
+      })),
+    [copy],
   );
 
   const clearErrors = () => {

@@ -275,20 +275,20 @@ export function HomePage({
           <div className="gsap-hero-copy min-w-0 max-w-3xl">
             <span className="gsap-hero-item inline-flex items-center gap-2 font-mono text-xs font-medium text-brand-deep dark:text-[#f29a63]">
               <ShieldCheck className="h-4 w-4 shrink-0 text-brand-deep dark:text-[#f29a63]" strokeWidth={1.6} aria-hidden="true" />
-              <TextDecode text="Insurance · Claims · Calculators" triggerOnView={false} />
+              <TextDecode key={`eyebrow-${languageCode}`} text={copy.heroEyebrow} triggerOnView={false} />
             </span>
 
             <h1
               id="hero-heading"
               className="gsap-hero-item mt-6 font-display text-[clamp(2.25rem,5vw,4.75rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-heading dark:text-white"
             >
-              Life moves fast.{' '}
-              <span className="text-primary dark:text-[#f29a63]">Your protection</span>{' '}
-              should keep up.
+              {copy.heroTitleA}
+              <span className="text-primary dark:text-[#f29a63]">{copy.heroTitleHighlight}</span>
+              {copy.heroTitleB}
             </h1>
 
             <p className="gsap-hero-item mt-5 max-w-xl text-base leading-relaxed text-body dark:text-[#c6d6cd] sm:text-lg">
-              Explore thoughtfully designed insurance solutions for your health, family, vehicle, travel and business.
+              {copy.heroSubtitle}
             </p>
 
             <div className="gsap-hero-item mt-8 flex flex-wrap items-center gap-3.5">
@@ -298,7 +298,7 @@ export function HomePage({
                   onClick={() => onNavigate('insurance')}
                   rightIcon={<ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />}
                 >
-                  {copy.exploreInsurance ?? 'Explore protection'}
+                  {copy.exploreInsurance}
                 </PrimaryButton>
               </MagneticWrap>
               <MagneticWrap strength={0.14}>
@@ -313,7 +313,7 @@ export function HomePage({
                   }}
                   className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-button border border-border bg-surface px-7 font-display text-base font-semibold text-heading shadow-xs transition-[border-color,background-color,color,transform] duration-150 hover:border-primary hover:bg-primary-soft active:scale-[0.99] dark:border-[#1c6246] dark:bg-[#072b1c] dark:text-white dark:hover:border-primary dark:hover:bg-[#0c3825] dark:hover:text-[#f29a63]"
                 >
-                  How QuickCover works
+                  {copy.howItWorks}
                 </button>
               </MagneticWrap>
             </div>
@@ -323,21 +323,21 @@ export function HomePage({
                 <p className="font-display text-2xl font-semibold tracking-tight text-heading sm:text-3xl dark:text-white">
                   <CountUp to={7} mode="count" trigger="load" duration={0.55} />
                 </p>
-                <p className="mt-1 text-xs font-semibold text-heading dark:text-[#e4ede8]">Cover lines</p>
-                <p className="text-[11px] text-muted dark:text-[#8ea99b]">Motor to business</p>
+                <p className="mt-1 text-xs font-semibold text-heading dark:text-[#e4ede8]">{copy.coverLines}</p>
+                <p className="text-[11px] text-muted dark:text-[#8ea99b]">{copy.motorToBusiness}</p>
               </div>
               <div className="px-4">
                 <p className="font-display text-2xl font-semibold tracking-tight text-heading sm:text-3xl dark:text-white">
                   <CountUp to={14} mode="count" trigger="load" duration={0.65} />
                 </p>
-                <p className="mt-1 text-xs font-semibold text-heading dark:text-[#e4ede8]">Free calculators</p>
-                <p className="text-[11px] text-muted dark:text-[#8ea99b]">Premium, IDV &amp; NCB</p>
+                <p className="mt-1 text-xs font-semibold text-heading dark:text-[#e4ede8]">{copy.freeCalculators}</p>
+                <p className="text-[11px] text-muted dark:text-[#8ea99b]">{copy.premiumIdvNcb}</p>
               </div>
               <div className="pl-4">
                 <p className="font-display text-2xl font-semibold tracking-tight text-heading sm:text-3xl dark:text-white">
                   <span className="font-mono qc-slashed-zero">01–05</span>
                 </p>
-                <p className="mt-1 text-xs font-semibold text-heading dark:text-[#e4ede8]">Clear journey</p>
+                <p className="mt-1 text-xs font-semibold text-heading dark:text-[#e4ede8]">{copy.clearJourney}</p>
                 <button
                   type="button"
                   onClick={() => onNavigate('claims')}
